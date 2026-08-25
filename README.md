@@ -1,228 +1,366 @@
-# 🎯 Complete Interview Preparation Guide
+# 🎯 SDE Interview Preparation — Complete Repository
 
-**Dayanand Sagar Engineering - 4th Year Campus Placement**
-
-A comprehensive repository covering all essential topics for technical interviews, including Python, DBMS, OOPS, DSA, and System Design.
+> **Optimized for:** FAANG · Big Tech · Startups · Senior Engineer · Backend SDE interviews
 
 ---
 
 ## 📑 Table of Contents
 
-- [🐍 Python](#python) - 60 Q&A with code examples
-- [💾 DBMS](#dbms) - 50 Q&A on database concepts
-- [🔧 OOPS](#oops) - 30 Q&A with practical examples
-- [📊 DSA](#dsa) - Data Structures & Algorithms guide + Top 50 coding questions
-- [🏗️ System Design](#system-design) - Complete guide with concepts and practice problems
-- [🏦 Bank Application](#bank-application) - Production-quality OOP demo
-- [📝 Behavioral Questions](#behavioral-questions) - HR interview guide with STAR method
+| Module | Topics | Files |
+|---|---|---|
+| [🧱 Fundamentals](#-fundamentals) | Arrays, Strings, Linked Lists, Trees, Graphs, Design Patterns | `fundamentals/` |
+| [⚙️ Algorithms](#️-algorithms) | Sorting, Dynamic Programming | `algorithms/` |
+| [🏗️ System Design](#️-system-design) | URL Shortener, Rate Limiter, Cache, Chat, News Feed | `system_design/` |
+| [🐧 Linux](#-linux) | Processes, Memory, Networking, Shell Scripting | `linux/` |
+| [🌿 Git](#-git) | Internals, Branching, Rebase, Hooks, Scenarios | `git/` |
+| [🔀 Concurrency](#-concurrency) | Threads, Locks, asyncio, Deadlocks | `concurrency/` |
+| [🌐 Networking](#-networking) | OSI, TCP/UDP, HTTP, DNS, REST vs gRPC | `networking/` |
+| [🗄️ Databases](#️-databases) | SQL, Indexing, Transactions, NoSQL, Scaling | `databases/` |
+| [🐍 Python](#-python) | 60 Q&A, Decorators, GIL, asyncio | `Python/` |
+| [💾 DBMS](#-dbms) | 50 Q&A, Normalization, Transactions, NoSQL | `DBMS/` |
+| [🔧 OOP](#-oop) | 30 Q&A, SOLID, Design Patterns | `OOPS/` |
+| [📊 DSA](#-dsa) | Complete guide + Top 50 problems | `DSA/` |
+| [📝 Behavioral](#-behavioral) | STAR method, 20+ questions | `Behavioral Questions/` |
+| [📚 Resources](#-resources) | Complexity cheat sheet, study plan | `resources/` |
 
 ---
 
-## 🐍 Python
+## 🧱 Fundamentals
 
-**60 Interview Questions** covering basics to advanced concepts
+Core data structures with theory, complexity analysis, patterns, and practice problems.
 
-- **Basic (Q1-Q20)**: Data types, control flow, functions, strings
-- **Intermediate (Q21-Q45)**: Decorators, generators, OOP, file handling
-- **Advanced (Q46-Q60)**: Metaclasses, concurrency, design patterns
-
-[View Python Q&A →](Python/Python_Interview_QA.md)
-
-**Key Topics:**
-- Memory management & garbage collection
-- Decorators & context managers
-- Multithreading & multiprocessing
-- Collections module
-- JSON operations
-- Modern Python features (type hints, pattern matching)
+| File | Topics Covered |
+|---|---|
+| [`fundamentals/arrays.md`](fundamentals/arrays.md) | Two pointers, sliding window, prefix sum, Kadane's, Dutch flag |
+| [`fundamentals/strings.md`](fundamentals/strings.md) | Anagrams, palindromes, KMP, sliding window, compression |
+| [`fundamentals/linked_lists.md`](fundamentals/linked_lists.md) | Reversal, cycle detection, merge, LRU cache |
+| [`fundamentals/trees.md`](fundamentals/trees.md) | Traversals, BST, LCA, path sum, diameter |
+| [`fundamentals/graphs.md`](fundamentals/graphs.md) | BFS, DFS, Dijkstra, Union-Find, topological sort |
+| [`fundamentals/design_patterns.md`](fundamentals/design_patterns.md) | Singleton, Factory, Builder, Decorator, Observer, Strategy, Command, SOLID |
 
 ---
 
-## 💾 DBMS
+## ⚙️ Algorithms
 
-**50 Interview Questions** on database management systems
-
-[View DBMS Q&A →](DBMS/DBMS_Interview_QA.md)
-
-**Key Topics:**
-- Normalization & ER diagrams
-- SQL queries & joins
-- Indexing & query optimization
-- Transactions & ACID properties
-- NoSQL vs SQL
-
----
-
-## 🔧 OOPS
-
-**30 Interview Questions** on object-oriented programming
-
-[View OOPS Q&A →](OOPS/OOPS_Interview_QA.md)
-
-**Key Topics:**
-- Four pillars of OOP
-- SOLID principles
-- Design patterns
-- Real-world examples
-
----
-
-## 📊 DSA
-
-**Complete DSA Guide** with theory and Top 50 coding questions
-
-[View DSA Guide →](DSA/DSA_Data_Structures_Guide.md)  
-[Top 50 Coding Questions (IPYNB) →](DSA/Top_50_Coding_Questions.ipynb)  
-[Top 50 Coding Questions (MD) →](DSA/Top_50_Coding_Questions.md)
-
-**Key Topics:**
-- Arrays, Strings, Linked Lists
-- Stacks, Queues, Trees, Graphs
-- Searching & Sorting algorithms
-- Dynamic Programming
-- Time & Space Complexity analysis
+| File | Topics Covered |
+|---|---|
+| [`algorithms/sorting.md`](algorithms/sorting.md) | Merge sort, Quick sort, Heap sort, Counting sort, Timsort |
+| [`algorithms/dynamic_programming.md`](algorithms/dynamic_programming.md) | Knapsack, LCS, LIS, Coin Change, Edit Distance, House Robber |
 
 ---
 
 ## 🏗️ System Design
 
-**Comprehensive system design guide** covering scalability, caching, databases, and more
+Each case study includes: requirements, capacity estimation, API design, architecture diagram, database choices, scaling strategy, bottlenecks, and trade-offs.
 
-[View System Design Guide →](System_Design/System_Design_Guide.md)
-
-**Key Topics:**
-- Scalability fundamentals (vertical vs horizontal)
-- Load balancing strategies and algorithms
-- Caching patterns and eviction policies
-- Database sharding and partitioning
-- API design (REST, GraphQL)
-- Microservices architecture
-- Message queues and event-driven systems
-- Consistency and availability patterns
-- System design interview framework
-- Practice problems (URL shortener, chat app, YouTube, etc.)
+| File | System | Key Concepts |
+|---|---|---|
+| [`system_design/url_shortener.md`](system_design/url_shortener.md) | URL Shortener | Base62 encoding, Cassandra, Redis cache, Bloom filter |
+| [`system_design/rate_limiter.md`](system_design/rate_limiter.md) | Rate Limiter | Token bucket, sliding window, Redis Lua scripts |
+| [`system_design/distributed_cache.md`](system_design/distributed_cache.md) | Distributed Cache | Consistent hashing, LRU/LFU, cache stampede, Redis vs Memcached |
+| [`system_design/chat_application.md`](system_design/chat_application.md) | Chat App | WebSockets, Cassandra, Snowflake ID, presence service |
+| [`system_design/news_feed.md`](system_design/news_feed.md) | News Feed | Fan-out on write/read, celebrity problem, ranking algorithm |
+| [`System Design/System_Design_Interview_Guide.md`](System%20Design/System_Design_Interview_Guide.md) | General Guide | Scalability, load balancing, caching, microservices, CAP theorem |
 
 ---
 
-## 🏦 Bank Application
+## 🐧 Linux
 
-Production-quality OOP demonstration with:
-- Complete banking system implementation
-- Design patterns in action
-- Error handling & validation
-- Transaction management
+| File | Topics Covered |
+|---|---|
+| [`linux/linux_fundamentals.md`](linux/linux_fundamentals.md) | Process management, memory, threads, scheduling, file systems, permissions, networking commands, shell scripting, troubleshooting |
 
-[Explore BankApplication →](BankApplication/)
+**Key Commands Quick Reference:**
 
----
+```bash
+# Process management
+ps aux | grep process    # Find process
+kill -9 <PID>           # Force kill
+top / htop              # Monitor processes
 
-## 📝 Behavioral Questions
+# Memory
+free -h                 # Memory usage
+vmstat 1 5              # Virtual memory stats
 
-**Complete behavioral interview guide** with STAR method and sample answers
+# Disk
+df -h                   # Disk space
+du -sh /path            # Directory size
+lsof -i :8080           # Process on port
 
-[View Behavioral Questions Guide →](Behavioral/Behavioral_Questions_Guide.md)
-
-**Key Topics:**
-- Understanding behavioral interviews
-- STAR method framework (Situation, Task, Action, Result)
-- Common questions ("Tell me about yourself", strengths/weaknesses)
-- Leadership and teamwork scenarios
-- Problem-solving and conflict resolution
-- Career and growth questions
-- Questions to ask the interviewer
-- Preparation tips and practice exercises
-- Top 20 most common behavioral questions
-
----
-
-## 📚 Study Plan
-
-### Week 1-2: Python Fundamentals
-- Day 1-3: Basic Q&A (Q1-Q20)
-- Day 4-7: Intermediate Q&A (Q21-Q45)
-- Day 8-10: Advanced Q&A (Q46-Q60)
-- Day 11-14: Practice coding problems
-
-### Week 3: DBMS & OOPS
-- Day 1-5: DBMS Q&A + SQL practice
-- Day 6-10: OOPS Q&A + BankApplication study
-
-### Week 4: DSA
-- Day 1-3: Theory & algorithms
-- Day 4-10: Solve Top 50 coding questions
-
-### Week 5: System Design & Behavioral
-- Day 1-3: System design concepts and frameworks
-- Day 4-5: Practice system design problems
-- Day 6-8: Prepare behavioral stories using STAR method
-- Day 9-10: Mock behavioral interviews
-
-### Week 6: Mock Interviews
+# Network
+ss -tulnp               # Listening ports
+curl -I https://url     # HTTP headers
+tcpdump -i eth0         # Capture packets
+```
 
 ---
 
-## 🎯 How to Use This Repository
+## 🌿 Git
 
-1. **Start with your weak areas** - Use the table of contents to jump to specific topics
-2. **Practice actively** - Don't just read, write code for each concept
-3. **Time yourself** - Each question has an estimated time; stick to it
-4. **Build projects** - Study the BankApplication for OOP best practices
-5. **Mock interviews** - Practice explaining concepts out loud
+| File | Topics Covered |
+|---|---|
+| [`git/git_fundamentals.md`](git/git_fundamentals.md) | Object model, branching strategies, merge vs rebase, cherry-pick, stash, reset vs revert, hooks, common interview scenarios |
+
+**Key Scenarios Quick Reference:**
+
+```bash
+# Undo last commit (not pushed)
+git reset --soft HEAD~1     # Keep changes staged
+
+# Undo last commit (pushed)
+git revert HEAD             # Safe — creates new commit
+
+# Clean up commits before PR
+git rebase -i origin/main   # Interactive rebase
+
+# Apply hotfix to multiple branches
+git cherry-pick <SHA>
+
+# Recover lost commits
+git reflog                  # Find the SHA
+git checkout -b recovery <SHA>
+```
 
 ---
 
-## 📈 Progress Tracking
+## 🔀 Concurrency
 
-| Topic | Total Qs | Completed | Status |
-|-------|----------|-----------|--------|
-| Python | 60 | 60 | ✅ Complete |
-| DBMS | 50 | 50 | ✅ Complete |
-| OOPS | 30 | 30 | ✅ Complete |
-| DSA Theory | - | - | ✅ Complete |
-| DSA Problems | 50 | In notebooks | 🔄 Needs .py files |
-| System Design | Complete Guide | All topics | ✅ Complete |
-| Behavioral | 20+ Questions | With STAR answers | ✅ Complete |
+| File | Topics Covered |
+|---|---|
+| [`concurrency/concurrency_fundamentals.md`](concurrency/concurrency_fundamentals.md) | GIL, threading, multiprocessing, asyncio, locks, semaphores, deadlocks, thread pools |
 
 ---
 
-## 🔥 Quick Tips for Success
+## 🌐 Networking
+
+| File | Topics Covered |
+|---|---|
+| [`networking/networking_fundamentals.md`](networking/networking_fundamentals.md) | OSI model, TCP vs UDP, HTTP/HTTPS, DNS, load balancing, WebSockets, REST vs GraphQL vs gRPC, CDN |
+
+---
+
+## 🗄️ Databases
+
+| File | Topics Covered |
+|---|---|
+| [`databases/databases_fundamentals.md`](databases/databases_fundamentals.md) | SQL patterns, indexing, ACID, MVCC, NoSQL types, SQL vs NoSQL, sharding, connection pooling |
+
+---
+
+## 🐍 Python
+
+**60 Interview Questions** — Basic → Intermediate → Advanced
+
+[View Python Q&A →](Python/Python_Interview_QA.md) | [Notebook →](Python/Python_Interview_QA.ipynb)
+
+**Key Topics:** Decorators, generators, GIL, asyncio, metaclasses, memory management, type hints
+
+---
+
+## 💾 DBMS
+
+**50 Interview Questions** — covering SQL, normalization, transactions, NoSQL
+
+[View DBMS Q&A →](DBMS/DBMS_Interview_QA.md) | [Notebook →](DBMS/DBMS_Interview_QA.ipynb)
+
+---
+
+## 🔧 OOP
+
+**30 Interview Questions** — Four pillars, SOLID, design patterns
+
+[View OOP Q&A →](OOPS/OOP_Concepts_QA.md) | [Notebook →](OOPS/OOP_Concepts_QA.ipynb)
+
+---
+
+## 📊 DSA
+
+**Complete DSA Guide** + Top 50 coding problems
+
+[View DSA Guide →](DSA/DSA_Data_Structures_Guide.md) | [Top 50 Problems →](DSA/Top_50_Coding_Questions.ipynb)
+
+---
+
+## 📝 Behavioral
+
+**STAR Method Guide** with 20+ questions and sample answers
+
+[View Behavioral Guide →](Behavioral%20Questions/Behavioral_Interview_Questions_Guide.md)
+
+---
+
+## 📚 Resources
+
+| File | Description |
+|---|---|
+| [`resources/complexity_cheatsheet.md`](resources/complexity_cheatsheet.md) | Big-O for all data structures and algorithms, Python built-in complexity, problem pattern map |
+
+---
+
+## 🗂️ Repository Structure
+
+```
+junaid-interview-prep/
+│
+├── README.md                          ← This file
+│
+├── fundamentals/                      ← Core data structures
+│   ├── arrays.md
+│   ├── strings.md
+│   ├── linked_lists.md
+│   ├── trees.md
+│   ├── graphs.md
+│   └── design_patterns.md
+│
+├── algorithms/                        ← Algorithm guides
+│   ├── sorting.md
+│   └── dynamic_programming.md
+│
+├── system_design/                     ← System design case studies
+│   ├── url_shortener.md
+│   ├── rate_limiter.md
+│   ├── distributed_cache.md
+│   ├── chat_application.md
+│   └── news_feed.md
+│
+├── linux/                             ← Linux for SDE interviews
+│   └── linux_fundamentals.md
+│
+├── git/                               ← Git for SDE interviews
+│   └── git_fundamentals.md
+│
+├── concurrency/                       ← Concurrency & multithreading
+│   └── concurrency_fundamentals.md
+│
+├── networking/                        ← Networking fundamentals
+│   └── networking_fundamentals.md
+│
+├── databases/                         ← Database deep dive
+│   └── databases_fundamentals.md
+│
+├── resources/                         ← Quick references
+│   └── complexity_cheatsheet.md
+│
+├── Python/                            ← Python Q&A (original)
+│   ├── Python_Interview_QA.md
+│   └── Python_Interview_QA.ipynb
+│
+├── DBMS/                              ← DBMS Q&A (original)
+│   ├── DBMS_Interview_QA.md
+│   └── DBMS_Interview_QA.ipynb
+│
+├── OOPS/                              ← OOP Q&A (original)
+│   ├── OOP_Concepts_QA.md
+│   └── OOP_Concepts_QA.ipynb
+│
+├── DSA/                               ← DSA guide + notebooks (original)
+│   ├── DSA_Data_Structures_Guide.md
+│   ├── DSA_Data_Structures_Guide.ipynb
+│   ├── Top_50_Coding_Questions.ipynb
+│   └── Data_Types_Interview_Notes.md
+│
+├── System Design/                     ← Original system design guide
+│   └── System_Design_Interview_Guide.md
+│
+├── Behavioral Questions/              ← Behavioral guide (original)
+│   └── Behavioral_Interview_Questions_Guide.md
+│
+├── BankApplication/                   ← OOP demo project
+│   ├── account.py
+│   ├── bank.py
+│   ├── customer.py
+│   ├── main.py
+│   └── test_bank.py
+│
+└── backup/                            ← Original snapshot (read-only)
+    └── original_snapshot/
+```
+
+---
+
+## 📅 Study Plan
+
+### Week 1–2: Data Structures & Algorithms
+- **Day 1–3:** Arrays, Strings, Linked Lists (`fundamentals/`)
+- **Day 4–6:** Trees, Graphs (`fundamentals/`)
+- **Day 7–10:** Sorting, Dynamic Programming (`algorithms/`)
+- **Day 11–14:** Top 50 coding problems (`DSA/Top_50_Coding_Questions.ipynb`)
+
+### Week 3: Language & OOP
+- **Day 1–5:** Python Q&A (`Python/`)
+- **Day 6–10:** OOP Q&A + Design Patterns (`OOPS/`, `fundamentals/design_patterns.md`)
+
+### Week 4: Databases & Systems
+- **Day 1–4:** DBMS Q&A + SQL practice (`DBMS/`, `databases/`)
+- **Day 5–7:** Networking + Concurrency (`networking/`, `concurrency/`)
+- **Day 8–10:** Linux + Git (`linux/`, `git/`)
+
+### Week 5: System Design
+- **Day 1–2:** System design framework (`System Design/`)
+- **Day 3–5:** URL Shortener, Rate Limiter, Cache (`system_design/`)
+- **Day 6–8:** Chat App, News Feed (`system_design/`)
+- **Day 9–10:** Mock system design interviews
+
+### Week 6: Behavioral + Mock Interviews
+- **Day 1–3:** Behavioral questions + STAR stories (`Behavioral Questions/`)
+- **Day 4–7:** Full mock interviews (technical + behavioral)
+- **Day 8–10:** Review weak areas, final prep
+
+---
+
+## 📈 Progress Tracker
+
+| Topic | Questions | Status |
+|---|---|---|
+| Python | 60 | ✅ Complete |
+| DBMS | 50 | ✅ Complete |
+| OOP | 30 | ✅ Complete |
+| DSA Theory | Full guide | ✅ Complete |
+| DSA Problems | Top 50 | 🔄 Practice ongoing |
+| System Design (General) | Full guide | ✅ Complete |
+| System Design (Case Studies) | 5 systems | ✅ Complete |
+| Linux | Full guide | ✅ Complete |
+| Git | Full guide | ✅ Complete |
+| Concurrency | Full guide | ✅ Complete |
+| Networking | Full guide | ✅ Complete |
+| Databases | Full guide | ✅ Complete |
+| Design Patterns | 15 patterns | ✅ Complete |
+| Behavioral | 20+ questions | ✅ Complete |
+| Complexity Cheat Sheet | All structures | ✅ Complete |
+
+---
+
+## 🔥 Interview Day Quick Tips
 
 ### Technical Interviews
-- ✅ Understand concepts deeply, not just memorize
-- ✅ Write clean, readable code with comments
-- ✅ Explain your thought process while coding
-- ✅ Ask clarifying questions before solving
-- ✅ Test your code with edge cases
+1. **Clarify** — ask about constraints, edge cases, expected input/output.
+2. **Think aloud** — explain your approach before coding.
+3. **Start simple** — brute force first, then optimize.
+4. **Test** — walk through examples, check edge cases.
+5. **Complexity** — always state time and space complexity.
+
+### System Design Interviews
+1. **Clarify requirements** — functional and non-functional.
+2. **Estimate scale** — DAU, QPS, storage.
+3. **Start high-level** — draw the architecture first.
+4. **Deep dive** — go deep on the most interesting/challenging component.
+5. **Discuss trade-offs** — show you understand the implications of your choices.
 
 ### Behavioral Interviews
-- ✅ Use STAR method (Situation, Task, Action, Result)
-- ✅ Prepare specific examples from projects
-- ✅ Be honest about weaknesses, show improvement
-- ✅ Show enthusiasm and willingness to learn
-
-### Body Language
-- ✅ Maintain eye contact (virtual or in-person)
-- ✅ Sit upright, speak clearly
-- ✅ Show confidence without arrogance
-- ✅ Thank the interviewer at the end
+1. **STAR method** — Situation, Task, Action, Result.
+2. **Quantify results** — "reduced latency by 40%", "handled 10M users".
+3. **Show ownership** — "I decided to...", not "we decided to...".
+4. **Be honest** — about failures; show what you learned.
 
 ---
 
 ## 🤝 Contributing
 
-Found errors or want to add content? Feel free to:
-1. Report issues
-2. Submit pull requests
-3. Suggest improvements
+Found an error or want to add content?
+1. Check the `backup/original_snapshot/` for the original version.
+2. Improve the primary files (not the backup).
+3. Follow the markdown structure: Concept → Theory → Key Points → Complexity → Mistakes → Algorithm → Variations → Practice.
 
 ---
 
-## 📞 Contact
-
-For questions or suggestions, reach out through GitHub issues.
-
----
-
-**Good luck with your interviews! 🚀**
-
-*Last Updated: 2024*
+*Repository enhanced: 2025 | Optimized for FAANG, Big Tech, and Senior SDE interviews*

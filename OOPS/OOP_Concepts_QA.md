@@ -104,6 +104,24 @@ class Shape(ABC):
 
 **Key Takeaway:**
 Encapsulation protects data, Inheritance reuses code, Polymorphism provides flexibility, Abstraction hides complexity.
+
+**⚡ Interviewer Expects:**
+- Real-world analogies for each pillar, not just textbook definitions (e.g., "Encapsulation is like a capsule pill — the medicine is hidden inside")
+- Understanding of *why* each pillar exists and what problem it solves; a great answer connects each pillar to a concrete design benefit
+
+**🔍 Follow-up Questions:**
+1. Which pillar do you think is the most important and why?
+2. Can you give a real-world example from a project where you applied all four pillars?
+3. How does Python's implementation of these pillars differ from Java or C++?
+
+**⚠️ Common Mistakes:**
+- Listing the four pillars correctly but failing to explain *why* they matter or how they relate to each other
+- Confusing Abstraction and Encapsulation — they are distinct concepts that work together but serve different purposes
+
+**🧠 Edge Cases / Pitfalls:**
+- Python doesn't enforce strict access control (no true `private`), so "Encapsulation" in Python is convention-based, not compiler-enforced — be ready to explain this nuance
+- Polymorphism in Python is achieved via duck typing, not just inheritance — interviewers may probe whether you know the difference
+
 **Benefits of OOP:**
 
 - **Modularity**: Objects are standalone entities communicating through public interfaces, promoting code separation and easier maintenance
@@ -140,6 +158,23 @@ student1.display()  # Output: Student: Amit, Roll: 101
 
 **Key Takeaway:**
 Class is the design; object is the actual entity created from that design.
+
+**⚡ Interviewer Expects:**
+- A clear analogy (blueprint vs. house, cookie cutter vs. cookie) plus a working code example
+- Understanding that multiple objects share the class definition but have independent state (instance variables)
+
+**🔍 Follow-up Questions:**
+1. What is the difference between a class and an object in memory terms?
+2. Can you have a class with no `__init__` method? What happens?
+3. What is the difference between `type(obj)` and `isinstance(obj, ClassName)`?
+
+**⚠️ Common Mistakes:**
+- Saying "a class is an object" without explaining that in Python, classes themselves are instances of `type` (metaclass) — this confuses beginners
+- Forgetting that `self` is just a convention; Python passes the instance automatically as the first argument
+
+**🧠 Edge Cases / Pitfalls:**
+- In Python, everything is an object — including classes themselves (they are instances of `type`). This is a deep Python-specific nuance
+- Creating objects without `__init__` is valid; Python will use the default `object.__init__`, but the object will have no custom attributes
 
 ---
 
@@ -187,6 +222,23 @@ db.connect()  # User doesn't need to know connection details
 **Key Takeaway:**
 Abstraction defines "what to do" through abstract methods; concrete classes define "how to do it."
 
+**⚡ Interviewer Expects:**
+- Distinction between abstraction as a *design concept* (hiding complexity) vs. its *implementation* in Python via `ABC`
+- A strong answer mentions that abstraction lets you program to an interface, not an implementation — enabling easy swapping of implementations
+
+**🔍 Follow-up Questions:**
+1. How does Python implement abstraction differently from Java (which has `interface` keyword)?
+2. Can an abstract class have a constructor (`__init__`)? Can it have concrete methods?
+3. What happens if a subclass doesn't implement all abstract methods?
+
+**⚠️ Common Mistakes:**
+- Confusing abstraction with encapsulation — abstraction is about *hiding complexity at the design level*; encapsulation is about *hiding data at the implementation level*
+- Forgetting that if a subclass doesn't implement all `@abstractmethod` methods, it also becomes abstract and cannot be instantiated
+
+**🧠 Edge Cases / Pitfalls:**
+- An abstract class *can* have concrete methods and even a constructor — it's not purely abstract unless all methods are abstract
+- You can call an abstract method's implementation via `super()` from the subclass — abstract methods can have a body in Python, unlike Java
+
 ---
 
 ### Q4. What is Encapsulation? How does Python implement it?
@@ -219,6 +271,23 @@ print(account.get_balance())  # Output: 1500
 
 **Key Takeaway:**
 Use double underscore (`__`) for private members and provide public methods for controlled access.
+
+**⚡ Interviewer Expects:**
+- Explanation of Python's three levels of access (public, protected `_`, private `__`) and that Python uses *convention*, not enforcement
+- A strong answer mentions name mangling: `__attr` becomes `_ClassName__attr` — it's not truly private, just harder to access accidentally
+
+**🔍 Follow-up Questions:**
+1. Is Python's `__private` truly private? How can you still access it?
+2. What is the difference between `_protected` and `__private` in Python?
+3. Why would you use encapsulation if Python doesn't enforce it?
+
+**⚠️ Common Mistakes:**
+- Claiming `__attr` is "truly private" — it is NOT. Python uses name mangling, so `obj._ClassName__attr` still works. This is a very common misconception
+- Forgetting to use `self.__attr` inside the class — using `self._attr` instead defeats the purpose of name mangling
+
+**🧠 Edge Cases / Pitfalls:**
+- **Name mangling pitfall**: `self.__balance` inside `BankAccount` becomes `_BankAccount__balance`. If a subclass tries to access `self.__balance`, it looks for `_SubClass__balance` — a completely different attribute. This is intentional but often surprises developers
+- Accessing `obj.__dict__` will reveal all instance attributes including mangled ones, so encapsulation in Python is about *intent*, not security
 
 ---
 
@@ -256,6 +325,23 @@ my_car.drive()   # Own method
 
 **Key Takeaway:**
 Child class inherits all accessible members from parent and can override or extend functionality.
+
+**⚡ Interviewer Expects:**
+- Understanding of *when* to use inheritance (genuine "is-a" relationship) vs. when composition is better
+- A strong answer mentions `super().__init__()` for proper parent initialization and the DRY principle
+
+**🔍 Follow-up Questions:**
+1. What is the difference between method overriding and method overloading?
+2. What happens if you don't call `super().__init__()` in the child class?
+3. Can you prevent a class from being inherited in Python?
+
+**⚠️ Common Mistakes:**
+- Using inheritance just for code reuse when there's no true "is-a" relationship — this leads to brittle, tightly coupled code
+- Forgetting to call `super().__init__()`, which means the parent class attributes are never initialized
+
+**🧠 Edge Cases / Pitfalls:**
+- **The Fragile Base Class Problem**: When you change a parent class method, all subclasses that depend on it break — even if they didn't override it. This is a major pitfall of deep inheritance hierarchies
+- To prevent inheritance in Python, you can use `__init_subclass__` to raise an error, or use `final` from `typing` module (Python 3.8+): `from typing import final`
 
 ---
 
@@ -311,6 +397,23 @@ class Bike(Vehicle):  # from same parent
 **Key Takeaway:**
 Single for simple extension, Multiple for combining features, Multilevel for layered hierarchy, Hierarchical for shared base.
 
+**⚡ Interviewer Expects:**
+- Ability to draw or describe the class hierarchy for each type, not just name them
+- A strong answer identifies which types can cause the diamond problem (multiple and hybrid) and how Python's MRO resolves it
+
+**🔍 Follow-up Questions:**
+1. Which type of inheritance can cause the diamond problem?
+2. What is Hybrid inheritance and how does Python handle it?
+3. When would you choose multilevel inheritance over composition?
+
+**⚠️ Common Mistakes:**
+- Confusing multilevel inheritance (A → B → C chain) with multiple inheritance (C inherits from both A and B)
+- Not mentioning that Python supports all five types natively, unlike some languages that restrict multiple inheritance
+
+**🧠 Edge Cases / Pitfalls:**
+- In hierarchical inheritance, if the base class changes, ALL child classes are affected — this is a maintenance risk in large codebases
+- Hybrid inheritance combines multiple types and is the most complex; Python's C3 linearization (MRO) is specifically designed to handle the ambiguity it creates
+
 ---
 
 ### Q7. What is the difference between Abstraction and Encapsulation? 🟢
@@ -346,6 +449,23 @@ cc.process_payment(100)  # User doesn't know internal implementation
 
 **Key Takeaway:**
 Abstraction hides complexity; encapsulation hides data. Both promote security and modularity.
+
+**⚡ Interviewer Expects:**
+- A crisp, memorable distinction: "Abstraction is design-level hiding (what); Encapsulation is implementation-level hiding (how)"
+- A strong answer uses a concrete analogy — e.g., a TV remote: the buttons are the abstraction (you don't know the circuit), the casing is encapsulation (the circuit is protected inside)
+
+**🔍 Follow-up Questions:**
+1. Can you have abstraction without encapsulation, or vice versa?
+2. Give a real-world example where both are used together
+3. How does Python's ABC module relate to abstraction?
+
+**⚠️ Common Mistakes:**
+- Saying they are the same thing — this is the most common mistake on this question
+- Defining abstraction as "hiding data" — data hiding is encapsulation; abstraction hides *complexity and implementation details*
+
+**🧠 Edge Cases / Pitfalls:**
+- They often work together: an abstract class (abstraction) with private attributes (encapsulation) is a common pattern
+- Abstraction operates at the *class/interface design level*; encapsulation operates at the *object/attribute level* — they solve problems at different layers
 
 ---
 
@@ -396,6 +516,23 @@ make_sound(Cat())  # Meow
 **Key Takeaway:**
 Runtime polymorphism uses method overriding; Python achieves compile-time polymorphism through default arguments and duck typing.
 
+**⚡ Interviewer Expects:**
+- Clear distinction between compile-time (static) and runtime (dynamic) polymorphism, and why Python doesn't have true method overloading
+- A strong answer explains **duck typing** as Python's primary polymorphism mechanism and distinguishes it from structural subtyping
+
+**🔍 Follow-up Questions:**
+1. Does Python support method overloading? How do you simulate it?
+2. What is the difference between duck typing and structural subtyping (Protocols)?
+3. How does polymorphism relate to the Open/Closed Principle?
+
+**⚠️ Common Mistakes:**
+- Saying Python supports method overloading the same way Java does — Python only keeps the *last* definition of a method with the same name; earlier ones are silently overwritten
+- Confusing duck typing with inheritance-based polymorphism — duck typing doesn't require any inheritance relationship at all
+
+**🧠 Edge Cases / Pitfalls:**
+- **Duck typing vs. structural subtyping**: Duck typing is informal (checked at runtime); Python 3.8+ `Protocol` from `typing` enables *structural subtyping* (checked statically by type checkers like mypy) — a key distinction for senior roles
+- If you define `def add(self, a, b)` and then `def add(self, a, b, c)` in the same class, Python silently replaces the first — no error, no overloading, just the last definition wins
+
 ---
 
 ### Q9. What are Magic Methods (Dunder Methods) in Python? Give examples.
@@ -432,6 +569,23 @@ print(book1 + book2)   # Output: 700
 
 **Key Takeaway:**
 Magic methods let you customize how your objects work with Python's built-in operations and functions.
+
+**⚡ Interviewer Expects:**
+- Knowledge of the most common dunder methods (`__init__`, `__str__`, `__repr__`, `__len__`, `__add__`, `__eq__`) and their use cases
+- A strong answer demonstrates that magic methods are what make Python's data model work — they're how `len()`, `+`, `print()` etc. know what to do with custom objects
+
+**🔍 Follow-up Questions:**
+1. What is the difference between `__str__` and `__repr__`?
+2. How would you make a custom class iterable using magic methods?
+3. What magic method is called when you use `with` statement (context manager)?
+
+**⚠️ Common Mistakes:**
+- Calling magic methods directly (e.g., `obj.__str__()`) instead of using the built-in function (`str(obj)`) — the built-in functions do additional type checking and fallback logic
+- Forgetting that `__eq__` should also define `__hash__` — if you override `__eq__`, Python sets `__hash__` to `None` by default, making the object unhashable (can't be used in sets/dicts)
+
+**🧠 Edge Cases / Pitfalls:**
+- If you define `__eq__` without `__hash__`, your objects become unhashable — `{obj}` will raise `TypeError: unhashable type`
+- `__add__` handles `a + b`, but `__radd__` handles `b + a` when `b` doesn't know how to add with `a` — forgetting `__radd__` causes `TypeError` in some cases
 
 ---
 
@@ -478,6 +632,23 @@ print(s1 is s2)  # True - same instance
 **Key Takeaway:**
 `__new__` creates the object; `__init__` initializes it. `__new__` runs first and must return an instance.
 
+**⚡ Interviewer Expects:**
+- Clear understanding that `__new__` is a *static method* that returns a new instance, while `__init__` is an *instance method* that sets up that instance
+- A strong answer gives a practical use case for `__new__`: implementing Singleton, customizing immutable types (like subclassing `int` or `str`), or metaclass programming
+
+**🔍 Follow-up Questions:**
+1. When would you override `__new__` instead of `__init__`?
+2. What happens if `__new__` returns an instance of a different class?
+3. How does `__new__` relate to immutable types like `int` and `tuple`?
+
+**⚠️ Common Mistakes:**
+- Thinking `__init__` is the constructor — it's actually the *initializer*. `__new__` is the true constructor that allocates memory
+- Forgetting that if `__new__` returns an instance that is NOT of the class, `__init__` will NOT be called
+
+**🧠 Edge Cases / Pitfalls:**
+- When subclassing immutable types (`int`, `str`, `tuple`), you MUST override `__new__` because by the time `__init__` is called, the value is already set and immutable
+- If `__new__` returns `None` or doesn't return anything, you'll get a `TypeError` — `__new__` must always return an instance
+
 ---
 
 ### Q11. What's the difference between Class Variables and Instance Variables?
@@ -514,6 +685,23 @@ print(emp2.name)     # Bob (unique to emp2)
 
 **Key Takeaway:**
 Class variables are shared; instance variables are unique to each object.
+
+**⚡ Interviewer Expects:**
+- Understanding of the subtle bug that occurs when you assign to a class variable via an instance — it creates a new *instance* variable instead of modifying the class variable
+- A strong answer explains the attribute lookup order: instance `__dict__` → class `__dict__` → parent class `__dict__`
+
+**🔍 Follow-up Questions:**
+1. What happens when you do `emp1.company = "NewCorp"` — does it change the class variable?
+2. How do mutable class variables (like lists) behave differently from immutable ones?
+3. When would you use a class variable over a module-level constant?
+
+**⚠️ Common Mistakes:**
+- Doing `instance.class_var = value` thinking it modifies the class variable — it actually creates a *new instance variable* that shadows the class variable for that instance only
+- Using mutable class variables (like lists or dicts) — all instances share the same list, so `instance.my_list.append(x)` modifies it for ALL instances
+
+**🧠 Edge Cases / Pitfalls:**
+- **Mutable class variable trap**: `class Foo: items = []` — every instance shares the same list. `Foo().items.append(1)` affects all instances. This is a very common bug
+- `Employee.company = "New"` changes it for all instances; `emp1.company = "New"` only creates a shadow instance variable for `emp1` — these behave completely differently
 
 ---
 
@@ -553,6 +741,23 @@ print(MathOperations.add(3, 4))  # 7 (no instance/class data)
 
 **Key Takeaway:**
 Use instance methods for object-specific operations, class methods for class-level operations, and static methods for utilities.
+
+**⚡ Interviewer Expects:**
+- Ability to identify which method type to use given a scenario, not just define them
+- A strong answer mentions that `@classmethod` is commonly used as an *alternative constructor* (factory method pattern), e.g., `Person.from_string("Alice-25")`
+
+**🔍 Follow-up Questions:**
+1. Can you call an instance method on the class itself (without an instance)?
+2. What is a common use case for `@classmethod` as a factory method?
+3. Can a `@staticmethod` access class variables?
+
+**⚠️ Common Mistakes:**
+- Thinking `@staticmethod` can access `cls` or `self` — it cannot; it has no access to the class or instance
+- Confusing `@classmethod` with `@staticmethod` — class methods receive `cls` and can modify class state; static methods receive nothing and are just namespace-scoped functions
+
+**🧠 Edge Cases / Pitfalls:**
+- `@classmethod` is inherited and respects the subclass — if `Child.from_string()` calls a `@classmethod` defined in `Parent`, `cls` will be `Child`, not `Parent`. This is crucial for factory methods in inheritance hierarchies
+- You can call `ClassName.instance_method(obj)` explicitly passing the instance, but this is unusual and error-prone
 
 ---
 
@@ -594,6 +799,23 @@ print(circle.area())  # 153.86
 
 **Key Takeaway:**
 Child class can override parent methods to provide specialized implementation while keeping the same method signature.
+
+**⚡ Interviewer Expects:**
+- Understanding that overriding is the mechanism behind runtime polymorphism — the correct method is chosen at runtime based on the object's actual type
+- A strong answer distinguishes overriding (runtime, different class) from overloading (compile-time, same class, different parameters)
+
+**🔍 Follow-up Questions:**
+1. What is the difference between method overriding and method overloading?
+2. How do you call the parent's overridden method from the child class?
+3. Can you override a `@staticmethod` or `@classmethod`?
+
+**⚠️ Common Mistakes:**
+- Confusing method overriding with method overloading — overriding is in a *subclass*, overloading is in the *same class* with different signatures (Python doesn't support true overloading)
+- Forgetting to use `super().method()` when you want to *extend* the parent's behavior rather than completely replace it
+
+**🧠 Edge Cases / Pitfalls:**
+- Overriding `__eq__` without overriding `__hash__` makes the object unhashable — Python automatically sets `__hash__ = None` when you define `__eq__`
+- You can override a `@staticmethod` in a subclass, but the override won't be polymorphic in the same way — calling via the parent class will still use the parent's version
 
 ---
 
@@ -641,6 +863,23 @@ car = Hybrid("Toyota", "Prius", "50kWh")
 **Key Takeaway:**
 `super()` enables proper parent method calling and is essential for cooperative multiple inheritance.
 
+**⚡ Interviewer Expects:**
+- Understanding that `super()` doesn't just call the *direct* parent — it follows the MRO, which is critical in multiple inheritance
+- A strong answer explains *cooperative multiple inheritance*: every class in the chain calls `super()`, ensuring all `__init__` methods in the MRO are called exactly once
+
+**🔍 Follow-up Questions:**
+1. What does `super()` return exactly? Is it the parent class?
+2. How does `super()` behave differently in single vs. multiple inheritance?
+3. What is cooperative multiple inheritance and why does it require `super()`?
+
+**⚠️ Common Mistakes:**
+- Thinking `super()` always calls the *direct parent* — in multiple inheritance, it calls the *next class in the MRO*, which may not be the direct parent
+- Using `ParentClass.method(self)` instead of `super().method()` — this bypasses MRO and breaks cooperative multiple inheritance
+
+**🧠 Edge Cases / Pitfalls:**
+- In Python 3, `super()` with no arguments works inside a class method. In Python 2, you had to write `super(ClassName, self)` — a common source of bugs in legacy code
+- If one class in a multiple inheritance chain doesn't call `super().__init__()`, the chain breaks and some parent `__init__` methods may never be called
+
 ---
 
 ### Q15. What is Duck Typing in Python?
@@ -683,6 +922,23 @@ make_it_fly(Airplane())  # Works
 **Key Takeaway:**
 "If it looks like a duck and quacks like a duck, it must be a duck" - Python cares about capability, not type.
 
+**⚡ Interviewer Expects:**
+- Understanding that duck typing is Python's primary polymorphism mechanism — it enables polymorphism *without* inheritance
+- A strong answer contrasts duck typing with static typing and mentions Python 3.8+ `Protocol` for structural subtyping (type-safe duck typing)
+
+**🔍 Follow-up Questions:**
+1. What are the advantages and disadvantages of duck typing compared to static typing?
+2. How does duck typing relate to the EAFP (Easier to Ask Forgiveness than Permission) principle?
+3. What is `typing.Protocol` and how does it formalize duck typing?
+
+**⚠️ Common Mistakes:**
+- Saying duck typing means "no type checking" — Python does check types at runtime; duck typing just checks for *capabilities* (methods/attributes) rather than *class identity*
+- Forgetting to handle `AttributeError` when using duck typing — if the object doesn't have the expected method, you get a runtime error, not a compile-time error
+
+**🧠 Edge Cases / Pitfalls:**
+- Duck typing can lead to subtle bugs: two classes may both have a `process()` method but with completely different semantics — duck typing won't catch this mismatch
+- Python 3.8+ `typing.Protocol` enables *structural subtyping*: you can define a protocol that specifies required methods, and type checkers (mypy) will verify compliance without explicit inheritance — the best of both worlds
+
 ---
 
 ### Q16. What are Access Modifiers in Python? Explain public, protected, and private.
@@ -718,6 +974,23 @@ print(account._BankAccount__balance)  # 10000 - name mangling workaround
 
 **Key Takeaway:**
 Public: no underscore; Protected: single `_`; Private: double `__` (name mangled to `_ClassName__attribute`).
+
+**⚡ Interviewer Expects:**
+- Clear explanation that Python's access modifiers are *conventions*, not enforced by the language (unlike Java/C++)
+- A strong answer explains the practical difference: `_protected` is a hint to developers; `__private` triggers name mangling to prevent accidental override in subclasses
+
+**🔍 Follow-up Questions:**
+1. How does Python's access control compare to Java's `private` keyword?
+2. Can you access a "private" attribute from outside the class? How?
+3. Why would you use `_protected` instead of `__private`?
+
+**⚠️ Common Mistakes:**
+- Claiming Python enforces access control — it does NOT. `_protected` is just a convention; `__private` uses name mangling but is still accessible via `_ClassName__attr`
+- Using `__private` when `_protected` is sufficient — name mangling adds complexity and can cause confusion in subclasses
+
+**🧠 Edge Cases / Pitfalls:**
+- `__dunder__` (double underscore on BOTH sides) is NOT private — it's a magic/special method. Only `__name` (leading double underscore, no trailing) triggers name mangling
+- Accessing `obj.__dict__` bypasses all access conventions and shows all attributes including mangled ones — there is no true privacy in Python
 
 ---
 
@@ -761,6 +1034,23 @@ print(c._Child__private)   # Child's private
 
 **Key Takeaway:**
 Name mangling transforms `__attr` to `_ClassName__attr` to prevent conflicts, but it's still accessible if you know the mangled name.
+
+**⚡ Interviewer Expects:**
+- Understanding of *why* name mangling exists: to prevent accidental attribute name collisions in subclasses, not to enforce security
+- A strong answer demonstrates the mangled name format and explains that it's a Python-specific mechanism with no equivalent in most other languages
+
+**🔍 Follow-up Questions:**
+1. What is the difference between name mangling and true private access?
+2. When would name mangling cause a bug in your code?
+3. Does name mangling apply to methods as well as attributes?
+
+**⚠️ Common Mistakes:**
+- Thinking name mangling makes attributes truly private — `obj._ClassName__attr` still works from outside the class
+- Trying to access `self.__attr` in a subclass expecting to get the parent's mangled attribute — the subclass will look for `_SubClass__attr`, not `_ParentClass__attr`
+
+**🧠 Edge Cases / Pitfalls:**
+- **Inheritance trap**: If `Parent` has `self.__x` and `Child(Parent)` also defines `self.__x`, they are stored as `_Parent__x` and `_Child__x` respectively — two completely separate attributes. This is intentional but often surprises developers
+- Name mangling applies to any identifier with two or more leading underscores and at most one trailing underscore, inside a class body — including method names like `__helper()`
 
 ---
 
@@ -808,6 +1098,23 @@ car.start()
 **Key Takeaway:**
 Use "is-a" (inheritance) for type relationships; use "has-a" (composition) for part-whole relationships.
 
+**⚡ Interviewer Expects:**
+- Ability to identify which relationship applies given a scenario, and to justify the choice
+- A strong answer mentions the Liskov Substitution Principle: if B "is-a" A, then B should be substitutable for A everywhere A is used
+
+**🔍 Follow-up Questions:**
+1. How do you decide between inheritance and composition in a real design scenario?
+2. What is the Liskov Substitution Principle and how does it relate to "is-a"?
+3. Can you give an example where using inheritance for a "has-a" relationship causes problems?
+
+**⚠️ Common Mistakes:**
+- Using inheritance just because one class needs methods from another — if there's no true "is-a" relationship, composition is almost always better
+- Classic bad example: `Stack(list)` — a Stack is NOT a list (you shouldn't be able to insert at arbitrary positions), so inheritance violates LSP; composition is correct
+
+**🧠 Edge Cases / Pitfalls:**
+- The "is-a" test: ask "Is every B truly an A in all contexts?" If not, don't use inheritance. A `Square` is NOT always a `Rectangle` (changing width of a square must change height too) — the classic LSP violation
+- "Has-a" relationships can be further divided into *composition* (strong ownership, child can't exist without parent) and *aggregation* (weak ownership, child can exist independently)
+
 ---
 
 ### Q19. What is Operator Overloading? Give examples.
@@ -852,6 +1159,23 @@ print(v1 * 3)         # Vector(6, 9)
 **Key Takeaway:**
 Magic methods enable operator overloading: `__add__` for +, `__sub__` for -, `__mul__` for *, `__eq__` for ==, etc.
 
+**⚡ Interviewer Expects:**
+- Understanding that operator overloading is syntactic sugar — `a + b` calls `a.__add__(b)`, and if that returns `NotImplemented`, Python tries `b.__radd__(a)`
+- A strong answer mentions that overloading should be *intuitive* — the overloaded operator should behave consistently with its mathematical/logical meaning
+
+**🔍 Follow-up Questions:**
+1. What happens when `__add__` returns `NotImplemented`?
+2. What is the difference between `__eq__` and `__hash__`? Why must they be consistent?
+3. How would you implement comparison operators (`<`, `>`, `<=`) efficiently?
+
+**⚠️ Common Mistakes:**
+- Overloading operators in non-intuitive ways (e.g., `+` for subtraction) — this violates the principle of least surprise and makes code unreadable
+- Defining `__eq__` without `__hash__` — Python sets `__hash__ = None`, making objects unhashable and unusable in sets or as dict keys
+
+**🧠 Edge Cases / Pitfalls:**
+- **Reflected operators**: `a + b` tries `a.__add__(b)` first; if it returns `NotImplemented`, Python tries `b.__radd__(a)`. Forgetting `__radd__` means `5 + vector` fails even if `vector + 5` works
+- Python 3's `functools.total_ordering` decorator: define `__eq__` and one of `__lt__`, `__le__`, `__gt__`, `__ge__`, and it auto-generates the rest — a clean way to implement all comparison operators
+
 ---
 
 ### Q20. What is the difference between __str__ and __repr__?
@@ -890,6 +1214,23 @@ Product('Laptop', 999)  # Uses __repr__
 
 **Key Takeaway:**
 `__str__` for human-readable output; `__repr__` for unambiguous developer representation. If only one, define `__repr__`.
+
+**⚡ Interviewer Expects:**
+- Understanding of the fallback chain: `print(obj)` calls `__str__`; if not defined, falls back to `__repr__`; `repr(obj)` only calls `__repr__`
+- A strong answer states the goal of `__repr__`: ideally `eval(repr(obj)) == obj` — the string should be a valid Python expression to recreate the object
+
+**🔍 Follow-up Questions:**
+1. What happens if you only define `__repr__` and not `__str__`?
+2. When would `eval(repr(obj))` NOT recreate the object correctly?
+3. How does `__repr__` appear in containers like lists and dicts?
+
+**⚠️ Common Mistakes:**
+- Defining `__str__` but not `__repr__` — when objects appear inside containers (lists, dicts), Python uses `__repr__`, not `__str__`, so your custom display won't show
+- Making `__repr__` return the same as `__str__` — they serve different audiences; `__repr__` should be unambiguous and ideally recreatable
+
+**🧠 Edge Cases / Pitfalls:**
+- When an object is inside a list: `print([obj])` uses `__repr__` of each element, NOT `__str__` — this surprises many developers
+- `logging` module uses `str()` (calls `__str__`), but the interactive REPL uses `repr()` (calls `__repr__`) — knowing which is used where matters for debugging
 
 ---
 
@@ -930,6 +1271,23 @@ print(D.mro())  # [D, B, C, A, object]
 **Key Takeaway:**
 Python follows C3 linearization for MRO: left-to-right, depth-first, but ensuring each class appears before its parents.
 
+**⚡ Interviewer Expects:**
+- Ability to trace the MRO for a given class hierarchy and explain *why* Python chose C3 linearization
+- A strong answer explains the C3 algorithm rule: a class appears in the MRO only after all classes that list it as a parent have appeared — this guarantees monotonicity
+
+**🔍 Follow-up Questions:**
+1. Can you manually trace the MRO for a diamond inheritance: `class D(B, C)` where `B(A)` and `C(A)`?
+2. What happens if you create an MRO that is inconsistent (e.g., `class D(B, C)` and `class E(C, B)` then `class F(D, E)`)?
+3. How does `super()` use the MRO to determine which method to call?
+
+**⚠️ Common Mistakes:**
+- Thinking MRO is simply "depth-first, left-to-right" — that was Python 2's old algorithm. Python 3 uses C3 linearization which is more complex and handles edge cases correctly
+- Forgetting that `object` is always at the end of every MRO — all Python classes implicitly inherit from `object`
+
+**🧠 Edge Cases / Pitfalls:**
+- **Inconsistent MRO raises `TypeError`**: If you create a hierarchy where C3 linearization cannot produce a consistent order (e.g., conflicting orderings), Python raises `TypeError: Cannot create a consistent method resolution order (MRO)` at class definition time — not at runtime
+- **C3 linearization rule**: `L[C(B1, B2, ...)] = C + merge(L[B1], L[B2], ..., [B1, B2, ...])`. The merge takes the first element of each list that doesn't appear in the tail of any other list — understanding this separates good answers from great ones
+
 ---
 
 ### Q22. When should you use Composition over Inheritance?
@@ -966,6 +1324,23 @@ car.start()
 
 **Key Takeaway:**
 Use inheritance for "is-a" relationships and composition for "has-a" relationships; composition offers better flexibility.
+
+**⚡ Interviewer Expects:**
+- Understanding of the GoF (Gang of Four) principle: "Favor object composition over class inheritance" and *why* — composition is more flexible, testable, and avoids tight coupling
+- A strong answer gives a concrete refactoring example: showing how a deep inheritance hierarchy can be flattened using composition with dependency injection
+
+**🔍 Follow-up Questions:**
+1. Can you refactor an inheritance-based design to use composition? Show an example
+2. What is the "favor composition" principle from the Gang of Four book?
+3. How does composition relate to the Dependency Inversion Principle (SOLID)?
+
+**⚠️ Common Mistakes:**
+- Saying "always use composition, never inheritance" — this is an oversimplification. Inheritance is appropriate for genuine "is-a" relationships; the key is not to use it for code reuse alone
+- Not understanding that composition enables *runtime behavior change* (Strategy pattern) while inheritance fixes behavior at compile time
+
+**🧠 Edge Cases / Pitfalls:**
+- **The "favor composition" principle in practice**: Instead of `class LoggingList(list)`, use `class LoggingList: def __init__(self): self._list = []` — this avoids exposing all 30+ list methods and lets you control exactly what's accessible
+- Composition enables the **Strategy Pattern**: swap behaviors at runtime by replacing the composed object. Inheritance cannot do this — you'd need to create a new subclass for each behavior variant
 
 ---
 
@@ -1007,6 +1382,23 @@ temp.celsius = 30       # 30 (setter with validation)
 
 **Key Takeaway:**
 Properties let you add logic to attribute access without changing the interface - maintaining backward compatibility.
+
+**⚡ Interviewer Expects:**
+- Understanding that `@property` is Python's idiomatic way to implement getters/setters — it's preferred over Java-style `get_x()`/`set_x()` methods
+- A strong answer explains the *backward compatibility* benefit: you can start with a plain attribute and later add a property without changing any calling code
+
+**🔍 Follow-up Questions:**
+1. How would you make a read-only property (getter only, no setter)?
+2. What is the difference between `@property` and a regular method?
+3. Can you inherit and override a property in a subclass?
+
+**⚠️ Common Mistakes:**
+- Defining a setter without the `@property_name.setter` decorator — the setter won't be recognized and assignment will just create a new instance attribute, silently bypassing the property
+- Forgetting that the getter, setter, and deleter must all have the *same method name* for the property to work correctly
+
+**🧠 Edge Cases / Pitfalls:**
+- **Read-only property**: Define only the `@property` getter without a setter. Attempting to assign raises `AttributeError: can't set attribute` — useful for computed properties like `fahrenheit`
+- **Overriding properties in subclasses**: You must redefine the entire property (getter + setter) in the subclass; you can't just override the setter alone without redefining the getter
 
 ---
 
@@ -1050,6 +1442,23 @@ p.age = 30      # Setting age
 
 **Key Takeaway:**
 Use `@property` for getters, `@property_name.setter` for setters - provides encapsulation with Pythonic syntax.
+
+**⚡ Interviewer Expects:**
+- Understanding that Python's `@property` is the idiomatic replacement for Java-style `getX()`/`setX()` methods
+- A strong answer explains *when* to use getters/setters: when you need validation, logging, computed values, or lazy initialization — not for every attribute
+
+**🔍 Follow-up Questions:**
+1. Should every attribute have a getter and setter? Why or why not?
+2. How do Python getters/setters differ from Java's getter/setter pattern?
+3. What is the `@property.deleter` used for?
+
+**⚠️ Common Mistakes:**
+- Creating getters and setters for every attribute by default (Java habit) — in Python, start with a plain public attribute and only add a property when you need validation or computation
+- Naming the internal attribute the same as the property (e.g., `self.age` inside an `age` property) — this causes infinite recursion; use `self._age` for the backing attribute
+
+**🧠 Edge Cases / Pitfalls:**
+- **Infinite recursion trap**: `@property def age(self): return self.age` — this calls itself forever. Always use a different name for the backing attribute (convention: `self._age`)
+- The `@property.deleter` is rarely used but important for completeness — it's called when `del obj.attribute` is executed, useful for cleanup or invalidating cached values
 
 ---
 
@@ -1100,6 +1509,23 @@ dog.sleep()         # Buddy is sleeping
 
 **Key Takeaway:**
 Abstract class: can have both abstract and concrete methods. Interface: only abstract methods (pure contract).
+
+**⚡ Interviewer Expects:**
+- Clear understanding that **Python has no `interface` keyword** — the closest equivalent is a purely abstract class (all methods decorated with `@abstractmethod`)
+- A strong answer explains the practical difference: abstract classes share partial implementation; interfaces define only a contract (what, not how)
+
+**🔍 Follow-up Questions:**
+1. Does Python have a true `interface` keyword? How do you simulate one?
+2. Can an abstract class have `__init__`? Can it have instance variables?
+3. What is the difference between `ABC` and `ABCMeta`?
+
+**⚠️ Common Mistakes:**
+- Saying Python has interfaces — it does NOT have a built-in `interface` keyword. Python uses `ABC` with all `@abstractmethod` methods to simulate an interface
+- Forgetting that a class that inherits from an abstract class but doesn't implement ALL abstract methods is itself abstract and cannot be instantiated
+
+**🧠 Edge Cases / Pitfalls:**
+- **Python's ABC vs. Java's interface**: In Java, a class can implement multiple interfaces but only extend one class. In Python, you can inherit from multiple ABCs (simulated interfaces) AND a concrete class simultaneously — Python's multiple inheritance makes this possible
+- `ABCMeta` is the metaclass that powers `ABC`. You can use `class MyABC(metaclass=ABCMeta)` directly instead of inheriting from `ABC` — both are equivalent, but `ABC` is more readable
 
 ---
 
@@ -1154,6 +1580,35 @@ print(db1 is db2)  # True
 **Key Takeaway:**
 Singleton ensures one instance per class using `__new__` or decorator pattern - useful for shared resources.
 
+**⚡ Interviewer Expects:**
+- A working implementation plus awareness of its limitations — especially **thread safety**
+- A strong answer mentions that the basic `__new__` implementation is NOT thread-safe: two threads can simultaneously check `_instance is None` and both create instances (race condition)
+
+**🔍 Follow-up Questions:**
+1. Is the basic Singleton implementation thread-safe? How would you fix it?
+2. What are the disadvantages of the Singleton pattern?
+3. How does Singleton relate to global state, and why is global state considered harmful?
+
+**⚠️ Common Mistakes:**
+- Implementing Singleton without considering thread safety — in a multi-threaded environment, the basic `__new__` check is a race condition
+- Not realizing that `__init__` is called every time even if `__new__` returns the existing instance — this means the Singleton's attributes get reset on every "creation"
+
+**🧠 Edge Cases / Pitfalls:**
+- **Thread-safety fix**: Use `threading.Lock()` with double-checked locking:
+  ```python
+  import threading
+  class ThreadSafeSingleton:
+      _instance = None
+      _lock = threading.Lock()
+      def __new__(cls):
+          if cls._instance is None:
+              with cls._lock:
+                  if cls._instance is None:  # Double-check
+                      cls._instance = super().__new__(cls)
+          return cls._instance
+  ```
+- **`__init__` re-runs problem**: Every call to `Singleton(value)` re-runs `__init__`, overwriting the value. Guard against this with a flag: `if not hasattr(self, '_initialized'): self._initialized = True`
+
 ---
 
 ### Q27. What is the difference between Shallow Copy and Deep Copy?
@@ -1201,6 +1656,23 @@ print(p3.address.city)  # Bangalore (independent)
 
 **Key Takeaway:**
 Shallow copy: copies object, shares nested objects. Deep copy: copies everything independently.
+
+**⚡ Interviewer Expects:**
+- Ability to predict the output when nested mutable objects are modified after a shallow copy
+- A strong answer explains *when* to use each: shallow copy for flat objects or when sharing nested objects is intentional; deep copy when you need complete independence
+
+**🔍 Follow-up Questions:**
+1. What is the difference between assignment (`b = a`), shallow copy, and deep copy?
+2. When would you intentionally use a shallow copy instead of a deep copy?
+3. How does `copy.deepcopy()` handle circular references?
+
+**⚠️ Common Mistakes:**
+- Confusing assignment (`b = a`) with copying — assignment just creates another reference to the same object; no copy is made at all
+- Assuming shallow copy is always "wrong" — it's appropriate when the nested objects are immutable (strings, tuples, numbers) or when sharing is intentional
+
+**🧠 Edge Cases / Pitfalls:**
+- **Circular references**: `copy.deepcopy()` handles circular references correctly using a memo dictionary to track already-copied objects. `copy.copy()` does NOT handle circular references and will recurse infinitely
+- **Custom copy behavior**: You can define `__copy__()` and `__deepcopy__()` methods on your class to customize how it's copied — useful for objects with external resources (file handles, database connections) that shouldn't be duplicated
 
 ---
 
@@ -1259,6 +1731,23 @@ print(s1.name)  # Alice - still accessible
 **Key Takeaway:**
 Composition: strong ownership, child dies with parent. Aggregation: weak ownership, child survives independently.
 
+**⚡ Interviewer Expects:**
+- Clear distinction based on *lifecycle dependency*: composition = child cannot exist without parent; aggregation = child can exist independently
+- A strong answer connects this to UML notation (filled diamond for composition, hollow diamond for aggregation) and gives real-world examples
+
+**🔍 Follow-up Questions:**
+1. How do you represent aggregation vs. composition in Python code?
+2. Give a real-world example of each from a software system you know
+3. How does the choice between aggregation and composition affect memory management?
+
+**⚠️ Common Mistakes:**
+- Treating aggregation and composition as the same thing — the key difference is *ownership and lifecycle*, not just the "has-a" relationship
+- In Python, the distinction is often blurred because Python uses garbage collection — an "owned" object won't be destroyed until all references to it are gone, regardless of whether the parent is deleted
+
+**🧠 Edge Cases / Pitfalls:**
+- In Python, `del parent` doesn't immediately destroy the child if other references exist — Python's reference counting and garbage collector manage memory. True composition lifecycle control requires careful design
+- The distinction matters most in languages with manual memory management (C++). In Python, it's more of a *design intent* signal than a technical enforcement
+
 ---
 
 ### Q29. What is Multiple Inheritance? What are its advantages and disadvantages?
@@ -1312,6 +1801,23 @@ print(D.__mro__)  # Shows resolution order
 
 **Key Takeaway:**
 **Advantages**: Code reuse, combining features. **Disadvantages**: Complexity, diamond problem, harder to maintain. Use carefully with MRO awareness.
+
+**⚡ Interviewer Expects:**
+- Ability to explain the diamond problem and how Python's `super()` with cooperative inheritance solves it
+- A strong answer demonstrates that `super()` in multiple inheritance doesn't call the *direct* parent — it calls the *next class in the MRO*, enabling all `__init__` methods to be called exactly once
+
+**🔍 Follow-up Questions:**
+1. What is the diamond problem and how does Python solve it?
+2. What is cooperative multiple inheritance and why does it require every class to call `super()`?
+3. When would you use mixins instead of full multiple inheritance?
+
+**⚠️ Common Mistakes:**
+- Using `ParentClass.__init__(self)` instead of `super().__init__()` in multiple inheritance — this bypasses MRO and can cause some `__init__` methods to be called multiple times or not at all
+- Not understanding that the diamond problem is solved by MRO only if ALL classes in the hierarchy use `super()` cooperatively — one class breaking the chain breaks everything
+
+**🧠 Edge Cases / Pitfalls:**
+- **Cooperative inheritance with `super()`**: In the diamond `D(B, C)` where `B(A)` and `C(A)`, if all classes call `super().__init__()`, the MRO `[D, B, C, A, object]` ensures `A.__init__` is called exactly once. If `B` calls `A.__init__` directly instead of `super()`, `A.__init__` gets called twice
+- **Mixins**: A common Python pattern — small classes designed specifically for multiple inheritance that add a single capability (e.g., `LoggingMixin`, `SerializableMixin`). They typically don't call `super().__init__()` and have no `__init__` of their own
 
 ---
 
@@ -1376,6 +1882,23 @@ subject.notify("Event occurred!")
 
 **Key Takeaway:**
 Common patterns: Singleton, Factory, Observer, Strategy, Decorator, Adapter - learn and apply based on problem context.
+
+**⚡ Interviewer Expects:**
+- Knowledge of at least 3-4 patterns with their intent, not just their names — and critically, *when* to use each one
+- A strong answer connects design patterns to **SOLID principles**: Factory → Open/Closed Principle; Observer → Single Responsibility; Strategy → Open/Closed + Dependency Inversion
+
+**🔍 Follow-up Questions:**
+1. How does the Strategy pattern relate to the Open/Closed Principle?
+2. What is the difference between the Decorator pattern and Python's `@decorator` syntax?
+3. When would you use Factory Method vs. Abstract Factory?
+
+**⚠️ Common Mistakes:**
+- Memorizing pattern names without understanding their intent — interviewers will ask "when would you use this?" and a name-only answer fails
+- Confusing the Decorator *design pattern* (wrapping objects to add behavior) with Python's `@decorator` *syntax* (which is function wrapping) — they are related concepts but not the same thing
+
+**🧠 Edge Cases / Pitfalls:**
+- **SOLID connections**: Singleton → can violate Single Responsibility (it manages its own lifecycle AND its business logic); Observer → enables Open/Closed (add new observers without modifying Subject); Strategy → enables Open/Closed (add new algorithms without modifying context)
+- **Anti-pattern warning**: Singleton is often considered an anti-pattern in modern software because it introduces global state, makes testing difficult (hard to mock), and violates Single Responsibility Principle — be ready to discuss its drawbacks
 
 ---
 

@@ -150,6 +150,26 @@ def find_duplicates(arr):
 **Key Takeaway:**
 Arrays provide O(1) access but O(n) insertion/deletion. Best for fixed-size collections with frequent access.
 
+**⚡ Interviewer Expects:**
+- Know that Python `list` is a dynamic array, not a linked list — it has O(1) amortized append due to over-allocation.
+- Distinguish between array (fixed-size, contiguous) and dynamic array (resizable).
+- Know when to use array vs hash map vs linked list.
+
+**🔍 Follow-up Questions:**
+1. Why is `list.insert(0, x)` O(n) but `list.append(x)` O(1)?
+2. How does Python's list resize itself internally?
+3. What is the difference between a static array and a dynamic array?
+
+**⚠️ Common Mistakes:**
+- Saying Python lists are linked lists — they are dynamic arrays.
+- Forgetting that slicing `arr[i:j]` creates a copy — O(k) time and space.
+- Using `list.insert(0, x)` in a loop — O(n²) total; use `collections.deque` instead.
+
+**🧠 Edge Cases / Pitfalls:**
+- Empty array: always check `if not arr` before accessing `arr[0]`.
+- Single element: two-pointer problems need `left < right`, not `left <= right`.
+- Integer overflow: Python handles big ints natively, but in Java/C++ use `long`.
+
 ---
 
 ### 2. Linked Lists 🟢
@@ -297,6 +317,27 @@ class DoublyLinkedList:
 **Key Takeaway:**
 Linked lists excel at O(1) insertion/deletion at head but have O(n) access. No memory waste, dynamic size.
 
+**⚡ Interviewer Expects:**
+- Know Floyd's cycle detection (tortoise and hare) — why it works mathematically.
+- Know the dummy head node trick to simplify edge cases.
+- Be able to reverse a linked list both iteratively (3 pointers) and recursively.
+- Know that Python's `collections.deque` is a doubly linked list.
+
+**🔍 Follow-up Questions:**
+1. How does Floyd's cycle detection algorithm work? Why does the meeting point prove a cycle?
+2. How would you find the start of the cycle, not just detect it?
+3. How do you merge two sorted linked lists in O(1) space?
+
+**⚠️ Common Mistakes:**
+- Losing the reference to `next` before updating the pointer in reversal.
+- Not handling the empty list (`head is None`) case.
+- Forgetting to update the `tail` pointer when maintaining one.
+
+**🧠 Edge Cases / Pitfalls:**
+- Single node list: reversal should return the same node.
+- Even vs odd length: `find_middle` returns different nodes — clarify with interviewer.
+- Circular list: naive traversal loops forever — always check for cycles first.
+
 ---
 
 ### 3. Stacks 🟢
@@ -418,6 +459,26 @@ print(next_greater_element([4, 5, 2, 10, 8]))
 
 **Key Takeaway:**
 Stacks provide LIFO access with O(1) operations. Used for function calls, undo operations, parsing, backtracking.
+
+**⚡ Interviewer Expects:**
+- Know the monotonic stack pattern — used for "next greater element", "largest rectangle in histogram".
+- Know that Python's `list` works as a stack (`append`/`pop`), but `collections.deque` is preferred for thread safety.
+- Understand the call stack — recursion uses the system stack.
+
+**🔍 Follow-up Questions:**
+1. How would you implement a stack that supports `getMin()` in O(1)?
+2. What is a monotonic stack and when do you use it?
+3. How does the call stack relate to recursion depth limits?
+
+**⚠️ Common Mistakes:**
+- Using `list.pop(0)` for a stack — that's O(n); use `list.pop()` (from end).
+- Not checking `if stack` before `stack.pop()` — causes IndexError.
+- Confusing stack (LIFO) with queue (FIFO) in BFS/DFS problems.
+
+**🧠 Edge Cases / Pitfalls:**
+- Stack overflow: Python's default recursion limit is 1000 (`sys.setrecursionlimit`).
+- Min stack: naive approach stores min per element — O(n) space; optimize with auxiliary stack.
+- Balanced brackets: must check both that stack is non-empty AND that top matches.
 
 ---
 
@@ -568,6 +629,26 @@ def level_order(root):
 **Key Takeaway:**
 Queues provide FIFO access with O(1) operations. Essential for BFS, task scheduling, buffering.
 
+**⚡ Interviewer Expects:**
+- Know that `list.pop(0)` is O(n) — always use `collections.deque` for a queue.
+- Know multi-source BFS (start BFS from multiple nodes simultaneously).
+- Know the difference between BFS (queue) and DFS (stack/recursion).
+
+**🔍 Follow-up Questions:**
+1. How would you implement a circular queue with a fixed-size array?
+2. What is the difference between a queue and a deque?
+3. How does BFS use a queue to find the shortest path?
+
+**⚠️ Common Mistakes:**
+- Using `list` as a queue with `pop(0)` — O(n) per dequeue, making BFS O(n²).
+- Forgetting to mark nodes as visited before enqueuing (causes duplicates in BFS).
+- Confusing `queue.Queue` (thread-safe, blocking) with `collections.deque` (not thread-safe, faster).
+
+**🧠 Edge Cases / Pitfalls:**
+- Empty queue: always check before dequeuing.
+- BFS on disconnected graph: need outer loop over all unvisited nodes.
+- Level-order BFS: use `len(queue)` snapshot at start of each level to separate levels.
+
 ---
 
 ### 5. Hash Tables 🟡
@@ -700,6 +781,27 @@ print(group_anagrams(["eat", "tea", "tan", "ate", "nat", "bat"]))
 
 **Key Takeaway:**
 Hash tables provide O(1) average-case operations for key lookups, making them ideal for caching, counting, and fast retrieval.
+
+**⚡ Interviewer Expects:**
+- Know how hash collisions are handled: chaining (Python dict uses open addressing + probing).
+- Know that Python `dict` preserves insertion order since Python 3.7.
+- Know the difference between `dict`, `defaultdict`, `Counter`, and `OrderedDict`.
+- Know that hash table worst case is O(n) due to collisions — but amortized O(1).
+
+**🔍 Follow-up Questions:**
+1. What happens when two keys hash to the same bucket? How does Python handle it?
+2. Why can't you use a list as a dictionary key?
+3. What is the load factor and how does it affect performance?
+
+**⚠️ Common Mistakes:**
+- Using a list as a dict key — lists are not hashable; use a tuple instead.
+- Modifying a dict while iterating over it — raises `RuntimeError`.
+- Assuming dict lookup is always O(1) — worst case is O(n) with many collisions.
+
+**🧠 Edge Cases / Pitfalls:**
+- `dict.get(key)` returns `None` by default — use `dict.get(key, default)` to avoid `None` bugs.
+- `Counter` subtraction can produce zero/negative counts — use `Counter.subtract()` vs `-` operator.
+- Hash of `float('nan')` is defined but `nan != nan` — can cause unexpected dict behavior.
 
 ---
 
@@ -855,6 +957,27 @@ def lca(root, p, q):
 
 **Key Takeaway:**
 Binary trees are hierarchical structures with various traversal methods (inorder, preorder, postorder, level-order) - each useful for different problems.
+
+**⚡ Interviewer Expects:**
+- Know all four traversals by heart — and which to use for which problem.
+- Know that inorder of a BST gives sorted output.
+- Know the recursive pattern: `if not node: return` as base case.
+- Know DFS (recursion/stack) vs BFS (queue) trade-offs for trees.
+
+**🔍 Follow-up Questions:**
+1. What is the difference between height and depth of a node?
+2. How would you serialize and deserialize a binary tree?
+3. When would you use BFS over DFS for a tree problem?
+
+**⚠️ Common Mistakes:**
+- Confusing height (root to leaf) with depth (root to node).
+- Forgetting that `None` nodes must be handled in every recursive call.
+- Using inorder traversal when preorder is needed (e.g., copying a tree).
+
+**🧠 Edge Cases / Pitfalls:**
+- Skewed tree (all nodes on one side): height = n, making O(h) algorithms O(n).
+- Single node tree: left and right are both `None` — handle as leaf.
+- LCA: if one node is an ancestor of the other, the ancestor IS the LCA.
 
 ---
 
@@ -1219,6 +1342,27 @@ print(top_k_frequent([1, 1, 1, 2, 2, 3], 2))  # [1, 2]
 **Key Takeaway:**
 Heaps provide O(1) access to min/max and O(log n) insertion/deletion. Perfect for priority queues and finding K largest/smallest elements.
 
+**⚡ Interviewer Expects:**
+- Know that Python's `heapq` is a **min-heap** — negate values for max-heap.
+- Know the "K elements" pattern: use a min-heap of size K to find K largest.
+- Know `heapq.heapify()` is O(n), not O(n log n).
+- Know heap sort and why it's O(n log n) with O(1) space.
+
+**🔍 Follow-up Questions:**
+1. How do you implement a max-heap using Python's `heapq`?
+2. What is the time complexity of building a heap from an array?
+3. How would you merge K sorted arrays efficiently?
+
+**⚠️ Common Mistakes:**
+- Using `heapq` as a max-heap without negating — gives wrong results.
+- Pushing tuples `(priority, item)` but forgetting that Python compares tuples element-by-element — add a tie-breaker counter.
+- Confusing heap with BST — heap only guarantees parent ≤ children, not full ordering.
+
+**🧠 Edge Cases / Pitfalls:**
+- Tie-breaking: `heapq.heappush(h, (priority, counter, item))` — counter breaks ties.
+- `heapq.nlargest(k, iterable)` is O(n log k), not O(n log n) — use for small k.
+- Heap does NOT support O(log n) search or arbitrary deletion — use a lazy deletion pattern.
+
 ---
 
 ### 10. Graphs 🔴
@@ -1404,6 +1548,27 @@ def is_bipartite(graph):
 
 **Key Takeaway:**
 Graphs model relationships between entities. Use adjacency list for sparse graphs, DFS for path-finding, BFS for shortest path in unweighted graphs.
+
+**⚡ Interviewer Expects:**
+- Know BFS vs DFS trade-offs: BFS for shortest path, DFS for cycle detection/topological sort.
+- Know Union-Find for connected components and cycle detection in undirected graphs.
+- Know Dijkstra for weighted shortest path (non-negative weights only).
+- Know topological sort for dependency ordering (DAGs only).
+
+**🔍 Follow-up Questions:**
+1. When would you use Bellman-Ford instead of Dijkstra?
+2. How do you detect a cycle in a directed graph vs an undirected graph?
+3. What is a topological sort and when is it applicable?
+
+**⚠️ Common Mistakes:**
+- Not marking nodes as visited before adding to BFS queue — causes infinite loops.
+- Using Dijkstra with negative weights — use Bellman-Ford instead.
+- Forgetting that topological sort only works on DAGs (directed acyclic graphs).
+
+**🧠 Edge Cases / Pitfalls:**
+- Disconnected graph: BFS/DFS from one node won't visit all nodes — need outer loop.
+- Self-loops: a node with an edge to itself is a cycle.
+- Bidirectional edges in undirected graph: don't count the edge back to parent as a cycle.
 
 ---
 
@@ -1692,6 +1857,27 @@ print(binary_search(arr, 7))  # 3
 **Key Takeaway:**
 Binary search is O(log n) but requires sorted data. Linear search works on unsorted data but is O(n).
 
+**⚡ Interviewer Expects:**
+- Know the template: `left, right = 0, len(arr)-1` with `while left <= right`.
+- Know `mid = left + (right - left) // 2` to avoid integer overflow (important in Java/C++).
+- Know binary search on answer space (not just arrays) — e.g., "find minimum speed to finish tasks".
+- Know `bisect.bisect_left` and `bisect.bisect_right` in Python.
+
+**🔍 Follow-up Questions:**
+1. How do you find the first and last occurrence of a target in a sorted array?
+2. How would you apply binary search to find the minimum in a rotated sorted array?
+3. What is binary search on the answer space? Give an example.
+
+**⚠️ Common Mistakes:**
+- Using `mid = (left + right) // 2` — can overflow in languages with fixed-size integers.
+- Off-by-one: `while left < right` vs `while left <= right` — depends on the problem.
+- Forgetting to update `left = mid + 1` (not `mid`) to avoid infinite loop.
+
+**🧠 Edge Cases / Pitfalls:**
+- Empty array: return -1 immediately.
+- Single element: `left == right == 0`, check if `arr[0] == target`.
+- Duplicates: standard binary search finds *a* match, not necessarily the first/last.
+
 ---
 
 ### 14. Basic Sorting Algorithms 🟡
@@ -1879,6 +2065,27 @@ print(heap_sort([12, 11, 13, 5, 6, 7]))
 **Key Takeaway:**
 Advanced sorts are O(n log n). Merge sort is stable, quick sort is fast in practice, heap sort uses O(1) space.
 
+**⚡ Interviewer Expects:**
+- Know WHY quick sort is faster in practice despite same asymptotic complexity as merge sort (cache locality, in-place).
+- Know that Python's built-in `sort()` uses **Timsort** — a hybrid of merge sort and insertion sort.
+- Know when to choose each: merge sort for stability/linked lists, quick sort for in-place speed, heap sort for guaranteed O(n log n) with O(1) space.
+- Know randomized pivot selection to avoid O(n²) worst case in quick sort.
+
+**🔍 Follow-up Questions:**
+1. Why is quick sort generally faster than merge sort despite both being O(n log n)?
+2. When would you prefer merge sort over quick sort?
+3. What is the worst case for quick sort and how do you avoid it?
+
+**⚠️ Common Mistakes:**
+- Saying merge sort is O(1) space — it requires O(n) auxiliary space.
+- Forgetting that quick sort is NOT stable — equal elements may change relative order.
+- Using last element as pivot without randomization — O(n²) on sorted/reverse-sorted input.
+
+**🧠 Edge Cases / Pitfalls:**
+- Already sorted array: naive quick sort degrades to O(n²) — always randomize pivot.
+- Merge sort on linked lists: preferred over quick sort since no random access needed.
+- Stability matters: when sorting objects by one key that are already sorted by another, use stable sort.
+
 ---
 
 ### 16. Recursion 🟡
@@ -1918,6 +2125,27 @@ print(reverse_string("hello"))  # olleh
 
 **Key Takeaway:**
 Recursion needs base case and recursive case. Can be elegant but watch for stack overflow.
+
+**⚡ Interviewer Expects:**
+- Always identify the **base case** first, then the **recursive case**.
+- Know the call stack depth — Python default limit is 1000 (`sys.setrecursionlimit`).
+- Know when to convert recursion to iteration (tail recursion, explicit stack).
+- Know that naive recursive Fibonacci is O(2ⁿ) — always mention memoization.
+
+**🔍 Follow-up Questions:**
+1. What is tail recursion and does Python optimize it?
+2. How would you convert a recursive solution to an iterative one?
+3. What is the time complexity of recursive Fibonacci without memoization?
+
+**⚠️ Common Mistakes:**
+- Missing or wrong base case — causes infinite recursion and stack overflow.
+- Forgetting that Python does NOT optimize tail recursion (unlike Haskell/Scala).
+- Not considering memoization for overlapping subproblems in recursive solutions.
+
+**🧠 Edge Cases / Pitfalls:**
+- `n=0` and `n=1` base cases: always test both explicitly.
+- Deep recursion on large inputs: use iterative approach or increase `sys.setrecursionlimit`.
+- Mutual recursion (A calls B, B calls A): can cause stack overflow if not carefully bounded.
 
 ---
 
@@ -2003,6 +2231,27 @@ def solve_sudoku(board):
 **Key Takeaway:**
 Backtracking explores all paths, undoing choices that don't lead to solution. Used for constraint satisfaction problems.
 
+**⚡ Interviewer Expects:**
+- Know the backtracking template: choose → explore → unchoose (backtrack).
+- Know pruning — cutting branches early to avoid exploring invalid states.
+- Know the difference between backtracking and brute force (backtracking prunes).
+- Common problems: permutations, combinations, subsets, N-Queens, Sudoku, word search.
+
+**🔍 Follow-up Questions:**
+1. What is the difference between backtracking and dynamic programming?
+2. How do you avoid duplicate results in combination/subset problems?
+3. How would you generate all permutations of a string?
+
+**⚠️ Common Mistakes:**
+- Forgetting to **undo** the choice after recursion (the "backtrack" step).
+- Not sorting input before backtracking when duplicates need to be skipped.
+- Passing a mutable list without copying — all results point to the same list.
+
+**🧠 Edge Cases / Pitfalls:**
+- Duplicate elements: sort first, then skip `if i > start and nums[i] == nums[i-1]`.
+- Empty input: should return `[[]]` for subsets, `[]` for permutations.
+- Result collection: use `result.append(list(current))` not `result.append(current)`.
+
 ---
 
 ### 18. Dynamic Programming 🔴
@@ -2052,6 +2301,27 @@ print(knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7))  # 9
 
 **Key Takeaway:**
 DP stores subproblem results for O(n) or O(n²) solutions instead of exponential recursion.
+
+**⚡ Interviewer Expects:**
+- Identify the **state** (what parameters define a subproblem) and the **recurrence relation**.
+- Know top-down (memoization) vs bottom-up (tabulation) — and when each is preferred.
+- Know space optimization: many 2D DP problems can be reduced to 1D.
+- Know the classic DP patterns: knapsack, LCS, LIS, coin change, edit distance.
+
+**🔍 Follow-up Questions:**
+1. What is the difference between memoization and tabulation?
+2. How do you identify if a problem can be solved with DP?
+3. How would you optimize the space complexity of the 0/1 knapsack from O(n·W) to O(W)?
+
+**⚠️ Common Mistakes:**
+- Trying greedy when DP is needed (e.g., coin change with arbitrary denominations).
+- Wrong base cases — off-by-one in dp array initialization.
+- Not considering all transitions in the recurrence.
+
+**🧠 Edge Cases / Pitfalls:**
+- Empty input: `dp[0] = 0` base case must handle empty string/array.
+- Unbounded knapsack vs 0/1 knapsack: loop direction matters (forward vs backward).
+- LIS: O(n²) DP vs O(n log n) with patience sorting — know both.
 
 ---
 
@@ -2171,6 +2441,26 @@ print(two_sum_sorted([1, 2, 3, 4, 6], 6))  # [1, 3]
 **Key Takeaway:**
 Two pointers reduce O(n²) to O(n) for many array problems.
 
+**⚡ Interviewer Expects:**
+- Know the two variants: **opposite ends** (sorted array, palindrome) and **same direction** (fast/slow, remove duplicates).
+- Know that two pointers on sorted arrays is a key pattern for pair/triplet sum problems.
+- Know Floyd's fast/slow pointer for cycle detection in linked lists.
+
+**🔍 Follow-up Questions:**
+1. How would you use two pointers to solve 3Sum?
+2. What is the fast/slow pointer technique and what problems does it solve?
+3. How do you remove duplicates from a sorted array in-place using two pointers?
+
+**⚠️ Common Mistakes:**
+- Using two pointers on an unsorted array when the problem requires sorting first.
+- Moving both pointers simultaneously when only one should move.
+- Off-by-one: `while left < right` vs `while left <= right`.
+
+**🧠 Edge Cases / Pitfalls:**
+- Empty array or single element: two pointers never enter the loop — handle separately.
+- 3Sum duplicates: skip `nums[i] == nums[i-1]` at outer loop AND inner pointers.
+- Palindrome with non-alphanumeric: skip non-alphanumeric characters before comparing.
+
 ---
 
 ### 22. Sliding Window 🟡
@@ -2207,6 +2497,26 @@ print(longest_unique_substring("abcabcbb"))  # 3
 **Key Takeaway:**
 Sliding window is efficient for contiguous subarray/substring problems, reducing complexity.
 
+**⚡ Interviewer Expects:**
+- Know the two types: **fixed-size window** (max sum of k elements) and **variable-size window** (longest substring with condition).
+- Know the shrink condition: when to move `left` pointer.
+- Know that sliding window is O(n) — each element enters and leaves the window at most once.
+
+**🔍 Follow-up Questions:**
+1. What is the difference between a fixed-size and variable-size sliding window?
+2. How would you find the minimum window substring containing all characters of a pattern?
+3. How do you handle the case where the window needs to track character frequencies?
+
+**⚠️ Common Mistakes:**
+- Moving `left` past `right` — always check `left <= right`.
+- Using a set instead of a dict when character frequency matters.
+- Forgetting to shrink the window when the constraint is violated.
+
+**🧠 Edge Cases / Pitfalls:**
+- Empty string: return 0 or "" immediately.
+- Window larger than array: return the whole array sum.
+- All characters same: sliding window still works but `left` never moves past `right`.
+
 ---
 
 ### 23. BFS and DFS 🟡
@@ -2234,6 +2544,27 @@ def count_islands(grid):
                 count += 1
     return count
 ```
+
+**⚡ Interviewer Expects:**
+- Know BFS uses a **queue** (FIFO) and DFS uses a **stack** (LIFO) or recursion.
+- Know BFS guarantees shortest path in **unweighted** graphs.
+- Know DFS is better for: cycle detection, topological sort, connected components, path existence.
+- Know multi-source BFS: start BFS from multiple nodes simultaneously (e.g., rotting oranges).
+
+**🔍 Follow-up Questions:**
+1. When does BFS NOT give the shortest path?
+2. How do you implement iterative DFS?
+3. What is the space complexity of BFS vs DFS on a balanced binary tree?
+
+**⚠️ Common Mistakes:**
+- Not marking nodes visited **before** adding to BFS queue — causes duplicates and TLE.
+- Using recursion for DFS on very deep graphs — stack overflow; use iterative with explicit stack.
+- Forgetting that BFS shortest path only works for **unweighted** graphs.
+
+**🧠 Edge Cases / Pitfalls:**
+- Disconnected graph: single BFS/DFS won't visit all nodes — need outer loop.
+- Grid problems: check bounds `0 <= r < rows and 0 <= c < cols` before accessing.
+- BFS level tracking: snapshot `len(queue)` at start of each level, not during iteration.
 
 ---
 
@@ -2277,6 +2608,27 @@ print(dijkstra(graph, 'A'))
 
 **Key Takeaway:**
 Dijkstra uses priority queue for O((V + E) log V) shortest path. Fails with negative weights.
+
+**⚡ Interviewer Expects:**
+- Know WHY Dijkstra fails with negative weights (greedy assumption breaks).
+- Know the lazy deletion pattern: push `(new_dist, node)` and skip if `d > dist[node]`.
+- Know Dijkstra is a greedy algorithm — always processes the closest unvisited node.
+- Know when to use Dijkstra vs Bellman-Ford vs BFS.
+
+**🔍 Follow-up Questions:**
+1. Why does Dijkstra fail with negative edge weights?
+2. What is the time complexity with a Fibonacci heap vs binary heap?
+3. How would you find the shortest path between two specific nodes (not all nodes)?
+
+**⚠️ Common Mistakes:**
+- Not skipping stale entries in the priority queue (`if d > dist[node]: continue`).
+- Using Dijkstra with negative weights — use Bellman-Ford instead.
+- Initializing distances to 0 instead of `float('inf')` for all nodes except source.
+
+**🧠 Edge Cases / Pitfalls:**
+- Disconnected graph: unreachable nodes stay at `float('inf')`.
+- Same source and destination: return 0 immediately.
+- Dense graphs: adjacency matrix + simple array may be faster than heap for V² edges.
 
 ---
 
@@ -2389,6 +2741,27 @@ def topological_sort_dfs(graph, n):
 **Key Takeaway:**
 Topological sort orders DAG vertices. Used in task scheduling, course prerequisites.
 
+**⚡ Interviewer Expects:**
+- Know both algorithms: **Kahn's (BFS-based)** and **DFS-based**.
+- Know that Kahn's algorithm also detects cycles (if result length < n, there's a cycle).
+- Know that topological sort only works on **DAGs** (Directed Acyclic Graphs).
+- Classic problems: Course Schedule I & II, Alien Dictionary, Build Order.
+
+**🔍 Follow-up Questions:**
+1. How does Kahn's algorithm detect cycles?
+2. Can a graph have multiple valid topological orderings?
+3. What is the difference between topological sort and DFS post-order?
+
+**⚠️ Common Mistakes:**
+- Applying topological sort to an undirected graph or a graph with cycles.
+- Forgetting to build the in-degree map before running Kahn's algorithm.
+- Not handling disconnected DAGs — need to initialize queue with ALL nodes of in-degree 0.
+
+**🧠 Edge Cases / Pitfalls:**
+- Single node with no edges: valid topological order is just that node.
+- Multiple valid orderings: any valid ordering is acceptable unless lexicographic order is required.
+- Cycle detection: if `len(result) != n` after Kahn's, the graph has a cycle.
+
 ---
 
 ### 28. Minimum Spanning Tree 🔴
@@ -2459,6 +2832,26 @@ print(kruskal(4, edges))
 
 **Key Takeaway:**
 Kruskal: O(E log E), uses Union-Find. Prim: O(E log V), uses priority queue. Both find MST.
+
+**⚡ Interviewer Expects:**
+- Know when to use Kruskal vs Prim: Kruskal for sparse graphs (sort edges), Prim for dense graphs (adjacency matrix).
+- Know Union-Find with path compression and union by rank — the backbone of Kruskal's.
+- Know that MST is unique if all edge weights are distinct.
+
+**🔍 Follow-up Questions:**
+1. When would you prefer Kruskal's over Prim's algorithm?
+2. How does Union-Find detect cycles in Kruskal's algorithm?
+3. What is the difference between MST and shortest path?
+
+**⚠️ Common Mistakes:**
+- Confusing MST (minimum total weight connecting all nodes) with shortest path (minimum distance between two nodes).
+- Forgetting that MST requires a **connected** graph — disconnected graph gives a minimum spanning forest.
+- Not using path compression in Union-Find — degrades to O(n) per operation.
+
+**🧠 Edge Cases / Pitfalls:**
+- Disconnected graph: Kruskal produces a spanning forest, not a spanning tree.
+- Negative weights: both Kruskal and Prim work with negative weights (unlike Dijkstra).
+- Duplicate edge weights: MST may not be unique — multiple valid MSTs exist.
 
 ---
 
