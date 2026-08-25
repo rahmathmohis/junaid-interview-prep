@@ -6,61 +6,100 @@
 
 ## 📑 Table of Contents
 
-| Module | Topics | Files |
+| Module | Topics | Directory |
 |---|---|---|
-| [🧱 Fundamentals](#-fundamentals) | Arrays, Strings, Linked Lists, Trees, Graphs, Design Patterns | `fundamentals/` |
-| [⚙️ Algorithms](#️-algorithms) | Sorting, Dynamic Programming | `algorithms/` |
-| [🏗️ System Design](#️-system-design) | URL Shortener, Rate Limiter, Cache, Chat, News Feed | `system_design/` |
+| [📊 DSA](#-dsa) | Arrays, Strings, Linked Lists, Trees, Graphs, Sorting, DP, Design Patterns | `dsa/` |
+| [🗄️ Databases](#️-databases) | SQL, DBMS Q&A, Indexing, Transactions, NoSQL, Scaling | `databases/` |
+| [🏗️ System Design](#️-system-design) | General Guide + 5 Case Studies | `system_design/` |
+| [🐍 Python](#-python) | 60 Q&A, Decorators, GIL, asyncio | `python/` |
+| [🔧 OOP](#-oop) | 30 Q&A, SOLID, Design Patterns, Practice | `oop/` |
+| [📝 Behavioral](#-behavioral) | STAR method, 20+ questions | `behavioral/` |
 | [🐧 Linux](#-linux) | Processes, Memory, Networking, Shell Scripting | `linux/` |
 | [🌿 Git](#-git) | Internals, Branching, Rebase, Hooks, Scenarios | `git/` |
 | [🔀 Concurrency](#-concurrency) | Threads, Locks, asyncio, Deadlocks | `concurrency/` |
 | [🌐 Networking](#-networking) | OSI, TCP/UDP, HTTP, DNS, REST vs gRPC | `networking/` |
-| [🗄️ Databases](#️-databases) | SQL, Indexing, Transactions, NoSQL, Scaling | `databases/` |
-| [🐍 Python](#-python) | 60 Q&A, Decorators, GIL, asyncio | `Python/` |
-| [💾 DBMS](#-dbms) | 50 Q&A, Normalization, Transactions, NoSQL | `DBMS/` |
-| [🔧 OOP](#-oop) | 30 Q&A, SOLID, Design Patterns | `OOPS/` |
-| [📊 DSA](#-dsa) | Complete guide + Top 50 problems | `DSA/` |
-| [📝 Behavioral](#-behavioral) | STAR method, 20+ questions | `Behavioral Questions/` |
-| [📚 Resources](#-resources) | Complexity cheat sheet, study plan | `resources/` |
+| [📚 Resources](#-resources) | Complexity cheat sheet | `resources/` |
+| [🏦 BankApplication](#-bankapplication) | OOP demo project | `BankApplication/` |
+| [❄️ Snowflake LLM](#️-snowflake-llm) | LLM agent tutorials | `snowflake_llm/` |
+
+> **Convention:** Every topic has a paired `.md` (explanation) + `.ipynb` (runnable code). Read the `.md` for theory, run the `.ipynb` to practice.
 
 ---
 
-## 🧱 Fundamentals
+## 📊 DSA
 
-Core data structures with theory, complexity analysis, patterns, and practice problems.
+Data structures, algorithms, and coding patterns — all in one place.
 
 | File | Topics Covered |
 |---|---|
-| [`fundamentals/arrays.md`](fundamentals/arrays.md) | Two pointers, sliding window, prefix sum, Kadane's, Dutch flag |
-| [`fundamentals/strings.md`](fundamentals/strings.md) | Anagrams, palindromes, KMP, sliding window, compression |
-| [`fundamentals/linked_lists.md`](fundamentals/linked_lists.md) | Reversal, cycle detection, merge, LRU cache |
-| [`fundamentals/trees.md`](fundamentals/trees.md) | Traversals, BST, LCA, path sum, diameter |
-| [`fundamentals/graphs.md`](fundamentals/graphs.md) | BFS, DFS, Dijkstra, Union-Find, topological sort |
-| [`fundamentals/design_patterns.md`](fundamentals/design_patterns.md) | Singleton, Factory, Builder, Decorator, Observer, Strategy, Command, SOLID |
+| [`dsa/01_arrays.md`](dsa/01_arrays.md) + [`.ipynb`](dsa/01_arrays.ipynb) | Two pointers, sliding window, prefix sum, Kadane's, Dutch flag |
+| [`dsa/02_strings.md`](dsa/02_strings.md) + [`.ipynb`](dsa/02_strings.ipynb) | Anagrams, palindromes, KMP, sliding window, compression |
+| [`dsa/03_linked_lists.md`](dsa/03_linked_lists.md) + [`.ipynb`](dsa/03_linked_lists.ipynb) | Reversal, cycle detection, merge, LRU cache |
+| [`dsa/05_trees.md`](dsa/05_trees.md) + [`.ipynb`](dsa/05_trees.ipynb) | Traversals, BST, LCA, path sum, diameter |
+| [`dsa/06_graphs.md`](dsa/06_graphs.md) + [`.ipynb`](dsa/06_graphs.ipynb) | BFS, DFS, Dijkstra, Union-Find, topological sort |
+| [`dsa/09_sorting.md`](dsa/09_sorting.md) + [`.ipynb`](dsa/09_sorting.ipynb) | Merge sort, Quick sort, Heap sort, Counting sort, Timsort |
+| [`dsa/10_dynamic_programming.md`](dsa/10_dynamic_programming.md) + [`.ipynb`](dsa/10_dynamic_programming.ipynb) | Knapsack, LCS, LIS, Coin Change, Edit Distance, House Robber |
+| [`dsa/11_design_patterns.md`](dsa/11_design_patterns.md) + [`.ipynb`](dsa/11_design_patterns.ipynb) | Singleton, Factory, Builder, Decorator, Observer, Strategy, SOLID |
+| [`dsa/data_types.md`](dsa/data_types.md) + [`.ipynb`](dsa/data_types.ipynb) | Python data types, typing systems, type hints |
+| [`dsa/dsa_complete_guide.md`](dsa/dsa_complete_guide.md) + [`.ipynb`](dsa/dsa_complete_guide.ipynb) | Full DSA reference guide (20 data structures) |
+| [`dsa/top_50_problems.ipynb`](dsa/top_50_problems.ipynb) | Top 50 coding problems with solutions |
 
 ---
 
-## ⚙️ Algorithms
+## 🗄️ Databases
+
+SQL, DBMS theory, and database engineering for SDE interviews.
 
 | File | Topics Covered |
 |---|---|
-| [`algorithms/sorting.md`](algorithms/sorting.md) | Merge sort, Quick sort, Heap sort, Counting sort, Timsort |
-| [`algorithms/dynamic_programming.md`](algorithms/dynamic_programming.md) | Knapsack, LCS, LIS, Coin Change, Edit Distance, House Robber |
+| [`databases/databases_fundamentals.md`](databases/databases_fundamentals.md) + [`.ipynb`](databases/databases_fundamentals.ipynb) | SQL patterns, indexing, ACID, MVCC, NoSQL types, sharding, connection pooling |
+| [`databases/dbms_interview_qa.md`](databases/dbms_interview_qa.md) + [`.ipynb`](databases/dbms_interview_qa.ipynb) | 50 Q&A: SQL, normalization, transactions, NoSQL (Easy → Hard) |
 
 ---
 
 ## 🏗️ System Design
 
-Each case study includes: requirements, capacity estimation, API design, architecture diagram, database choices, scaling strategy, bottlenecks, and trade-offs.
+Each case study includes: requirements, capacity estimation, API design, architecture, database choices, scaling strategy, bottlenecks, and trade-offs.
 
 | File | System | Key Concepts |
 |---|---|---|
-| [`system_design/url_shortener.md`](system_design/url_shortener.md) | URL Shortener | Base62 encoding, Cassandra, Redis cache, Bloom filter |
-| [`system_design/rate_limiter.md`](system_design/rate_limiter.md) | Rate Limiter | Token bucket, sliding window, Redis Lua scripts |
-| [`system_design/distributed_cache.md`](system_design/distributed_cache.md) | Distributed Cache | Consistent hashing, LRU/LFU, cache stampede, Redis vs Memcached |
-| [`system_design/chat_application.md`](system_design/chat_application.md) | Chat App | WebSockets, Cassandra, Snowflake ID, presence service |
-| [`system_design/news_feed.md`](system_design/news_feed.md) | News Feed | Fan-out on write/read, celebrity problem, ranking algorithm |
-| [`System Design/System_Design_Interview_Guide.md`](System%20Design/System_Design_Interview_Guide.md) | General Guide | Scalability, load balancing, caching, microservices, CAP theorem |
+| [`system_design/00_system_design_guide.md`](system_design/00_system_design_guide.md) + [`.ipynb`](system_design/00_system_design_guide.ipynb) | General Guide | Scalability, load balancing, caching, microservices, CAP theorem |
+| [`system_design/01_url_shortener.md`](system_design/01_url_shortener.md) + [`.ipynb`](system_design/01_url_shortener.ipynb) | URL Shortener | Base62 encoding, Cassandra, Redis cache, Bloom filter |
+| [`system_design/02_rate_limiter.md`](system_design/02_rate_limiter.md) + [`.ipynb`](system_design/02_rate_limiter.ipynb) | Rate Limiter | Token bucket, sliding window, Redis Lua scripts |
+| [`system_design/03_distributed_cache.md`](system_design/03_distributed_cache.md) + [`.ipynb`](system_design/03_distributed_cache.ipynb) | Distributed Cache | Consistent hashing, LRU/LFU, cache stampede, Redis vs Memcached |
+| [`system_design/04_chat_application.md`](system_design/04_chat_application.md) + [`.ipynb`](system_design/04_chat_application.ipynb) | Chat App | WebSockets, Cassandra, Snowflake ID, presence service |
+| [`system_design/05_news_feed.md`](system_design/05_news_feed.md) + [`.ipynb`](system_design/05_news_feed.ipynb) | News Feed | Fan-out on write/read, celebrity problem, ranking algorithm |
+
+---
+
+## 🐍 Python
+
+**60 Interview Questions** — Basic → Intermediate → Advanced
+
+| File | Topics Covered |
+|---|---|
+| [`python/python_interview_qa.md`](python/python_interview_qa.md) + [`.ipynb`](python/python_interview_qa.ipynb) | Decorators, generators, GIL, asyncio, metaclasses, memory management, type hints |
+
+---
+
+## 🔧 OOP
+
+**30 Interview Questions** — Four pillars, SOLID, design patterns
+
+| File | Topics Covered |
+|---|---|
+| [`oop/oop_concepts_qa.md`](oop/oop_concepts_qa.md) + [`.ipynb`](oop/oop_concepts_qa.ipynb) | Encapsulation, Inheritance, Polymorphism, Abstraction, SOLID, patterns |
+| [`oop/practice.ipynb`](oop/practice.ipynb) | OOP practice scratch notebook |
+
+---
+
+## 📝 Behavioral
+
+**STAR Method Guide** with 20+ questions and sample answers
+
+| File | Topics Covered |
+|---|---|
+| [`behavioral/behavioral_guide.md`](behavioral/behavioral_guide.md) + [`.ipynb`](behavioral/behavioral_guide.ipynb) | STAR method, leadership, conflict, failure, achievement stories |
 
 ---
 
@@ -68,7 +107,7 @@ Each case study includes: requirements, capacity estimation, API design, archite
 
 | File | Topics Covered |
 |---|---|
-| [`linux/linux_fundamentals.md`](linux/linux_fundamentals.md) | Process management, memory, threads, scheduling, file systems, permissions, networking commands, shell scripting, troubleshooting |
+| [`linux/linux_fundamentals.md`](linux/linux_fundamentals.md) + [`.ipynb`](linux/linux_fundamentals.ipynb) | Process management, memory, threads, scheduling, file systems, permissions, networking commands, shell scripting |
 
 **Key Commands Quick Reference:**
 
@@ -99,7 +138,7 @@ tcpdump -i eth0         # Capture packets
 
 | File | Topics Covered |
 |---|---|
-| [`git/git_fundamentals.md`](git/git_fundamentals.md) | Object model, branching strategies, merge vs rebase, cherry-pick, stash, reset vs revert, hooks, common interview scenarios |
+| [`git/git_fundamentals.md`](git/git_fundamentals.md) + [`.ipynb`](git/git_fundamentals.ipynb) | Object model, branching strategies, merge vs rebase, cherry-pick, stash, reset vs revert, hooks |
 
 **Key Scenarios Quick Reference:**
 
@@ -127,7 +166,7 @@ git checkout -b recovery <SHA>
 
 | File | Topics Covered |
 |---|---|
-| [`concurrency/concurrency_fundamentals.md`](concurrency/concurrency_fundamentals.md) | GIL, threading, multiprocessing, asyncio, locks, semaphores, deadlocks, thread pools |
+| [`concurrency/concurrency_fundamentals.md`](concurrency/concurrency_fundamentals.md) + [`.ipynb`](concurrency/concurrency_fundamentals.ipynb) | GIL, threading, multiprocessing, asyncio, locks, semaphores, deadlocks, thread pools |
 
 ---
 
@@ -135,57 +174,7 @@ git checkout -b recovery <SHA>
 
 | File | Topics Covered |
 |---|---|
-| [`networking/networking_fundamentals.md`](networking/networking_fundamentals.md) | OSI model, TCP vs UDP, HTTP/HTTPS, DNS, load balancing, WebSockets, REST vs GraphQL vs gRPC, CDN |
-
----
-
-## 🗄️ Databases
-
-| File | Topics Covered |
-|---|---|
-| [`databases/databases_fundamentals.md`](databases/databases_fundamentals.md) | SQL patterns, indexing, ACID, MVCC, NoSQL types, SQL vs NoSQL, sharding, connection pooling |
-
----
-
-## 🐍 Python
-
-**60 Interview Questions** — Basic → Intermediate → Advanced
-
-[View Python Q&A →](Python/Python_Interview_QA.md) | [Notebook →](Python/Python_Interview_QA.ipynb)
-
-**Key Topics:** Decorators, generators, GIL, asyncio, metaclasses, memory management, type hints
-
----
-
-## 💾 DBMS
-
-**50 Interview Questions** — covering SQL, normalization, transactions, NoSQL
-
-[View DBMS Q&A →](DBMS/DBMS_Interview_QA.md) | [Notebook →](DBMS/DBMS_Interview_QA.ipynb)
-
----
-
-## 🔧 OOP
-
-**30 Interview Questions** — Four pillars, SOLID, design patterns
-
-[View OOP Q&A →](OOPS/OOP_Concepts_QA.md) | [Notebook →](OOPS/OOP_Concepts_QA.ipynb)
-
----
-
-## 📊 DSA
-
-**Complete DSA Guide** + Top 50 coding problems
-
-[View DSA Guide →](DSA/DSA_Data_Structures_Guide.md) | [Top 50 Problems →](DSA/Top_50_Coding_Questions.ipynb)
-
----
-
-## 📝 Behavioral
-
-**STAR Method Guide** with 20+ questions and sample answers
-
-[View Behavioral Guide →](Behavioral%20Questions/Behavioral_Interview_Questions_Guide.md)
+| [`networking/networking_fundamentals.md`](networking/networking_fundamentals.md) + [`.ipynb`](networking/networking_fundamentals.ipynb) | OSI model, TCP vs UDP, HTTP/HTTPS, DNS, load balancing, WebSockets, REST vs GraphQL vs gRPC, CDN |
 
 ---
 
@@ -193,7 +182,37 @@ git checkout -b recovery <SHA>
 
 | File | Description |
 |---|---|
-| [`resources/complexity_cheatsheet.md`](resources/complexity_cheatsheet.md) | Big-O for all data structures and algorithms, Python built-in complexity, problem pattern map |
+| [`resources/complexity_cheatsheet.md`](resources/complexity_cheatsheet.md) + [`.ipynb`](resources/complexity_cheatsheet.ipynb) | Big-O for all data structures and algorithms, Python built-in complexity, problem pattern map |
+
+---
+
+## 🏦 BankApplication
+
+OOP demo project implementing a bank system with accounts, customers, and transactions.
+
+```
+BankApplication/
+├── account.py      ← Account class with deposit/withdraw
+├── bank.py         ← Bank class managing accounts
+├── customer.py     ← Customer class
+├── main.py         ← Entry point
+└── test_bank.py    ← Unit tests
+```
+
+---
+
+## ❄️ Snowflake LLM
+
+LLM agent tutorials using Snowflake Cortex and Redis for memory.
+
+```
+snowflake_llm/
+├── agent_memory_tutorial.ipynb          ← Basic agent memory
+├── agent_memory_tutorial_tool.ipynb     ← Agent with tools
+├── agent_memory_tutorial_tool_new.ipynb ← Updated tool version
+├── agent_memory_tutorial_web.ipynb      ← Web-enabled agent
+└── travel_agent_redis_snowflake_v2.ipynb ← Travel agent demo
+```
 
 ---
 
@@ -204,73 +223,74 @@ junaid-interview-prep/
 │
 ├── README.md                          ← This file
 │
-├── fundamentals/                      ← Core data structures
-│   ├── arrays.md
-│   ├── strings.md
-│   ├── linked_lists.md
-│   ├── trees.md
-│   ├── graphs.md
-│   └── design_patterns.md
+├── dsa/                               ← Data Structures & Algorithms (merged)
+│   ├── 01_arrays.md + .ipynb
+│   ├── 02_strings.md + .ipynb
+│   ├── 03_linked_lists.md + .ipynb
+│   ├── 05_trees.md + .ipynb
+│   ├── 06_graphs.md + .ipynb
+│   ├── 09_sorting.md + .ipynb
+│   ├── 10_dynamic_programming.md + .ipynb
+│   ├── 11_design_patterns.md + .ipynb
+│   ├── data_types.md + .ipynb
+│   ├── dsa_complete_guide.md + .ipynb  ← Full 20-topic reference
+│   └── top_50_problems.ipynb
 │
-├── algorithms/                        ← Algorithm guides
-│   ├── sorting.md
-│   └── dynamic_programming.md
+├── databases/                         ← Databases & DBMS (merged)
+│   ├── databases_fundamentals.md + .ipynb
+│   └── dbms_interview_qa.md + .ipynb
 │
-├── system_design/                     ← System design case studies
-│   ├── url_shortener.md
-│   ├── rate_limiter.md
-│   ├── distributed_cache.md
-│   ├── chat_application.md
-│   └── news_feed.md
+├── system_design/                     ← System Design (merged)
+│   ├── 00_system_design_guide.md + .ipynb
+│   ├── 01_url_shortener.md + .ipynb
+│   ├── 02_rate_limiter.md + .ipynb
+│   ├── 03_distributed_cache.md + .ipynb
+│   ├── 04_chat_application.md + .ipynb
+│   └── 05_news_feed.md + .ipynb
+│
+├── python/                            ← Python Q&A
+│   ├── python_interview_qa.md
+│   └── python_interview_qa.ipynb
+│
+├── oop/                               ← OOP Q&A + Practice
+│   ├── oop_concepts_qa.md
+│   ├── oop_concepts_qa.ipynb
+│   └── practice.ipynb
+│
+├── behavioral/                        ← Behavioral Interview Guide
+│   ├── behavioral_guide.md
+│   └── behavioral_guide.ipynb
 │
 ├── linux/                             ← Linux for SDE interviews
-│   └── linux_fundamentals.md
+│   ├── linux_fundamentals.md
+│   └── linux_fundamentals.ipynb
 │
 ├── git/                               ← Git for SDE interviews
-│   └── git_fundamentals.md
+│   ├── git_fundamentals.md
+│   └── git_fundamentals.ipynb
 │
 ├── concurrency/                       ← Concurrency & multithreading
-│   └── concurrency_fundamentals.md
+│   ├── concurrency_fundamentals.md
+│   └── concurrency_fundamentals.ipynb
 │
 ├── networking/                        ← Networking fundamentals
-│   └── networking_fundamentals.md
-│
-├── databases/                         ← Database deep dive
-│   └── databases_fundamentals.md
+│   ├── networking_fundamentals.md
+│   └── networking_fundamentals.ipynb
 │
 ├── resources/                         ← Quick references
-│   └── complexity_cheatsheet.md
-│
-├── Python/                            ← Python Q&A (original)
-│   ├── Python_Interview_QA.md
-│   └── Python_Interview_QA.ipynb
-│
-├── DBMS/                              ← DBMS Q&A (original)
-│   ├── DBMS_Interview_QA.md
-│   └── DBMS_Interview_QA.ipynb
-│
-├── OOPS/                              ← OOP Q&A (original)
-│   ├── OOP_Concepts_QA.md
-│   └── OOP_Concepts_QA.ipynb
-│
-├── DSA/                               ← DSA guide + notebooks (original)
-│   ├── DSA_Data_Structures_Guide.md
-│   ├── DSA_Data_Structures_Guide.ipynb
-│   ├── Top_50_Coding_Questions.ipynb
-│   └── Data_Types_Interview_Notes.md
-│
-├── System Design/                     ← Original system design guide
-│   └── System_Design_Interview_Guide.md
-│
-├── Behavioral Questions/              ← Behavioral guide (original)
-│   └── Behavioral_Interview_Questions_Guide.md
+│   ├── complexity_cheatsheet.md
+│   └── complexity_cheatsheet.ipynb
 │
 ├── BankApplication/                   ← OOP demo project
 │   ├── account.py
 │   ├── bank.py
 │   ├── customer.py
 │   ├── main.py
-│   └── test_bank.py
+│   ├── test_bank.py
+│   └── README.md
+│
+├── snowflake_llm/                     ← LLM agent tutorials
+│   └── *.ipynb
 │
 └── backup/                            ← Original snapshot (read-only)
     └── original_snapshot/
@@ -281,28 +301,28 @@ junaid-interview-prep/
 ## 📅 Study Plan
 
 ### Week 1–2: Data Structures & Algorithms
-- **Day 1–3:** Arrays, Strings, Linked Lists (`fundamentals/`)
-- **Day 4–6:** Trees, Graphs (`fundamentals/`)
-- **Day 7–10:** Sorting, Dynamic Programming (`algorithms/`)
-- **Day 11–14:** Top 50 coding problems (`DSA/Top_50_Coding_Questions.ipynb`)
+- **Day 1–3:** Arrays, Strings, Linked Lists (`dsa/01_*`, `dsa/02_*`, `dsa/03_*`)
+- **Day 4–6:** Trees, Graphs (`dsa/05_*`, `dsa/06_*`)
+- **Day 7–10:** Sorting, Dynamic Programming (`dsa/09_*`, `dsa/10_*`)
+- **Day 11–14:** Top 50 coding problems (`dsa/top_50_problems.ipynb`)
 
 ### Week 3: Language & OOP
-- **Day 1–5:** Python Q&A (`Python/`)
-- **Day 6–10:** OOP Q&A + Design Patterns (`OOPS/`, `fundamentals/design_patterns.md`)
+- **Day 1–5:** Python Q&A (`python/`)
+- **Day 6–10:** OOP Q&A + Design Patterns (`oop/`, `dsa/11_design_patterns.md`)
 
 ### Week 4: Databases & Systems
-- **Day 1–4:** DBMS Q&A + SQL practice (`DBMS/`, `databases/`)
+- **Day 1–4:** DBMS Q&A + SQL practice (`databases/`)
 - **Day 5–7:** Networking + Concurrency (`networking/`, `concurrency/`)
 - **Day 8–10:** Linux + Git (`linux/`, `git/`)
 
 ### Week 5: System Design
-- **Day 1–2:** System design framework (`System Design/`)
-- **Day 3–5:** URL Shortener, Rate Limiter, Cache (`system_design/`)
-- **Day 6–8:** Chat App, News Feed (`system_design/`)
+- **Day 1–2:** System design framework (`system_design/00_system_design_guide.md`)
+- **Day 3–5:** URL Shortener, Rate Limiter, Cache (`system_design/01_*` to `03_*`)
+- **Day 6–8:** Chat App, News Feed (`system_design/04_*`, `05_*`)
 - **Day 9–10:** Mock system design interviews
 
 ### Week 6: Behavioral + Mock Interviews
-- **Day 1–3:** Behavioral questions + STAR stories (`Behavioral Questions/`)
+- **Day 1–3:** Behavioral questions + STAR stories (`behavioral/`)
 - **Day 4–7:** Full mock interviews (technical + behavioral)
 - **Day 8–10:** Review weak areas, final prep
 
@@ -359,8 +379,9 @@ junaid-interview-prep/
 Found an error or want to add content?
 1. Check the `backup/original_snapshot/` for the original version.
 2. Improve the primary files (not the backup).
-3. Follow the markdown structure: Concept → Theory → Key Points → Complexity → Mistakes → Algorithm → Variations → Practice.
+3. Follow the structure: each topic has a `.md` (explanation) + `.ipynb` (runnable code).
+4. Markdown structure: Concept → Theory → Key Points → Complexity → Mistakes → Algorithm → Variations → Practice.
 
 ---
 
-*Repository enhanced: 2025 | Optimized for FAANG, Big Tech, and Senior SDE interviews*
+*Repository restructured: 2025 | Optimized for FAANG, Big Tech, and Senior SDE interviews*
