@@ -1,0 +1,38 @@
+﻿import sys
+# Write the main processing script
+lines = []
+lines.append("# -*- coding: utf-8 -*-")
+lines.append("import json")
+lines.append("")
+lines.append("NOTEBOOK_PATH = r\"C:\\Users\\rahma\\Downloads\\Interview-prep\\junaid-interview-prep\\dsa\\Top_50_Coding_Questions.ipynb\"")
+lines.append("")
+lines.append("with open(NOTEBOOK_PATH, \"r\", encoding=\"utf-8\") as f:")
+lines.append("    notebook = json.load(f)")
+lines.append("")
+lines.append("cells = notebook[\"cells\"]")
+lines.append("")
+lines.append("def build_lines(takeaway, ie, fq, cm, ec):")
+lines.append("    KT = chr(0x1F511)")
+lines.append("    IE = chr(0x26A1)")
+lines.append("    FQ = chr(0x1F50D)")
+lines.append("    CM = chr(0x26A0) + chr(0xFE0F)")
+lines.append("    EC = chr(0x1F9E0)")
+lines.append("    lines = [chr(10), chr(10), \"---\" + chr(10), chr(10),")
+lines.append("             \"**\" + KT + \" Key Takeaway:** \" + takeaway + chr(10),")
+lines.append("             chr(10), \"**\" + IE + \" Interviewer Expects:**\" + chr(10)]")
+lines.append("    for b in ie: lines.append(\"- \" + b + chr(10))")
+lines.append("    lines += [chr(10), \"**\" + FQ + \" Follow-up Questions:**\" + chr(10)]")
+lines.append("    for i, q in enumerate(fq, 1): lines.append(str(i) + \". \" + q + chr(10))")
+lines.append("    lines += [chr(10), \"**\" + CM + \" Common Mistakes:**\" + chr(10)]")
+lines.append("    for m in cm: lines.append(\"- \" + m + chr(10))")
+lines.append("    lines += [chr(10), \"**\" + EC + \" Edge Cases / Pitfalls:**\" + chr(10)]")
+lines.append("    for i, e in enumerate(ec):")
+lines.append("        lines.append(\"- \" + e + (chr(10) if i < len(ec)-1 else \"\"))")
+lines.append("    return lines")
+lines.append("")
+lines.append("print(\"Functions defined OK\")")
+
+with open(r"C:\Users\rahma\Downloads\Interview-prep\junaid-interview-prep\dsa\process_notebook.py", "w", encoding="utf-8") as f:
+    f.write(chr(10).join(lines))
+print("Helper script written")
+
