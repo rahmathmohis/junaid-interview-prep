@@ -21,7 +21,7 @@
 | [📚 Resources](#-resources) | Complexity cheat sheet | `resources/` |
 | [🏦 BankApplication](#-bankapplication) | OOP demo project | `BankApplication/` |
 | [❄️ Snowflake LLM](#️-snowflake-llm) | LLM agent tutorials | `snowflake_llm/` |
-| [🎓 Nir Diamant Course](#-nir-diamant-course) | Best RAG, fine-tuning, MCP, memory, prompting, LangGraph techniques | `nirdiamant-course/` |
+| [🎓 Nir Diamant Course](#-nir-diamant-course) | Top-3 RAG, fine-tuning, MCP, memory, prompting, LangGraph techniques (notes + runnable apps) | `nirdiamant-course/` |
 
 > **Convention:** Every topic has a paired `.md` (explanation) + `.ipynb` (runnable code). Read the `.md` for theory, run the `.ipynb` to practice.
 
@@ -219,17 +219,18 @@ snowflake_llm/
 
 ## 🎓 Nir Diamant Course
 
-Best techniques distilled from **Nir Diamant's GenAI course** (RAG_Techniques, GenAI_Agents, Prompt_Engineering, Agent_Memory_Techniques, Agents Towards Production) — one study note per topic, each with intuition, code, evaluation, and interview talking points.
+**Top 3 techniques for each of six topics** from **Nir Diamant's GenAI course** (RAG_Techniques, GenAI_Agents, Prompt_Engineering, Agent_Memory_Techniques, Agents Towards Production). Every topic = a `.md` study note (theory + interview Q&A) **+** a runnable `.ipynb` production-style app that measures all three techniques side by side. One shared `.env` (Snowflake Cortex LLM, like DeepSeek Harness) powers every notebook.
 
 ```
 nirdiamant-course/
-├── README.md                         ← Index + how to study
-├── 01-best-rag-techniques.md         ← Corrective RAG / self-correcting RAG stack
-├── 02-best-fine-tuning-techniques.md ← LoRA / QLoRA with TRL + PEFT
-├── 03-best-mcp-techniques.md         ← Typed, stateless MCP tool servers (FastMCP)
-├── 04-best-memory-techniques.md      ← Dual-memory + Mem0 / graph memory
-├── 05-best-prompting-techniques.md   ← Chain-of-Thought + Self-Consistency
-└── 06-best-langgraph-techniques.md   ← Tool-calling agent loop as a StateGraph
+├── README.md                          ← Index, top-3 table, .env setup, how to study
+├── .env / .env.example / course_env.py← ONE shared env (Snowflake Cortex) + stdlib helper
+├── 01-best-rag-techniques.md + .ipynb        ← CRAG · Hybrid fusion + rerank · Self-RAG
+├── 02-best-fine-tuning-techniques.md + .ipynb← LoRA · QLoRA · DPO
+├── 03-best-mcp-techniques.md + .ipynb        ← stdio servers · Streamable-HTTP + auth · MCP agent gateway
+├── 04-best-memory-techniques.md + .ipynb     ← Dual-memory (Redis) · Temporal graph · Consolidation + forgetting
+├── 05-best-prompting-techniques.md + .ipynb  ← CoT + self-consistency · Structured output · Dynamic few-shot
+└── 06-best-langgraph-techniques.md + .ipynb  ← ReAct StateGraph · HITL interrupts · Supervisor + subgraphs
 ```
 
 ---

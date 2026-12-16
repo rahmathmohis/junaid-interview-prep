@@ -43,7 +43,7 @@ Full fine-tuning updates **every weight** of the base model. For a 7B model in 3
 
 Instead of updating `W` (shape `d × d`) directly, LoRA freezes the base weights and learns a **low-rank update**:
 
-```
+```text
 W' = W + ΔW,   where ΔW = B · A
 ```
 

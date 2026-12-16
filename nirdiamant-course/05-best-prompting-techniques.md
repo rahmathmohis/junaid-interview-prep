@@ -1,7 +1,18 @@
-# 05 — Best Prompting Technique (Nir Diamant GenAI Course)
+# 05 — Best Prompting Techniques: the TOP 3 (Nir Diamant GenAI Course)
 
-*Study guide for a senior-LLM interview. The claim defended here: **Chain-of-Thought (CoT) prompting is the single best technique**, and **Self-Consistency is its highest-value upgrade**. Everything else in the course is supporting cast for production systems: structured output, few-shot learning, decomposition/chaining, optimization, and security.*
+*Study guide for a senior-LLM interview. The claim defended here: the **three highest-leverage prompting techniques, ranked**, are **#1 Chain-of-Thought + Self-Consistency**, **#2 Structured output / constrained generation (schema + strict validation + repair loop)**, and **#3 Few-shot / in-context learning with dynamic example selection**. **CoT is still the best single technique** (it unlocks the hardest failure mode — multi-step reasoning) and **Self-Consistency is its highest-value upgrade**; #2 and #3 are what make a prompt survive production (parseable output, house policy). Honourable mentions: **prompt chaining / task decomposition** and **role prompting**. Everything else in the course is supporting cast: optimization, evaluation, and security.*
 
+> **Run it yourself.** The sibling notebook [`05-best-prompting-techniques.ipynb`](05-best-prompting-techniques.ipynb) runs all three techniques as measured A/B labs (24 arithmetic problems for #1, 30 support tickets for #2 and #3) and prints a 3-way comparison table. **Put your Snowflake PAT in the ONE shared `.env`** (copy `.env.example`; `LLM_API_KEY` = PAT from Snowsight → Profile → Programmatic access tokens, `LLM_MODEL` = Cortex model id). With no valid token the notebook runs end-to-end on clearly-labelled deterministic mocks — **mock numbers prove the harness mechanics, not model quality.**
+
+## Top 3 at a glance
+
+| Rank | Technique | One-line why | Pick it when | Cost / latency | Course source |
+|---|---|---|---|---|---|
+| **#1** | **Chain-of-Thought + Self-Consistency** | Intermediate tokens are scratch space; voting over K diverse paths removes variance | Multi-step reasoning/math/logic, short answer but long path, accuracy beats cost | CoT ≈ 1.3–3× output tokens; SC = **K× calls** (K=5 → ~5×); latency parallelisable | `Prompt_Engineering/all_prompt_engineering_techniques/cot-prompting.ipynb`, `self-consistency.ipynb` |
+| **#2** | **Structured output + strict validation + repair loop** | Downstream code needs parseable, in-enum, typed output; validation errors fed back fix most failures | Any output consumed by code (APIs, routers, DB writes) — almost always | ~1.0–1.3× calls (retry only on failure), slightly longer prompt (schema) | `constrained-guided-generation.ipynb`, `prompt-formatting-structure.ipynb` |
+| **#3** | **Few-shot with dynamic (kNN) example selection** | Examples teach *your* labelling policy/format; retrieved neighbours beat a fixed set | You have 20+ labelled examples and errors are policy/format-shaped | +k examples of input tokens on **every** call (~2× tokens at k=4); needs a bank + similarity index | `few-shot-learning.ipynb` |
+
+*All paths are under `github.com/NirDiamant/Prompt_Engineering` (directory `all_prompt_engineering_techniques/`), verified to exist.*
 ---
 
 ## 1. Overview — The 22-Technique Map
@@ -21,7 +32,7 @@ Nir Diamant's course (`github.com/NirDiamant/Prompt_Engineering`, notebooks unde
 
 ---
 
-## 2. Why CoT Is the Best Technique
+## 2. #1 — Chain-of-Thought + Self-Consistency (deep dive: why CoT is the best technique)
 
 ### 2.1 Intuition
 
@@ -61,7 +72,7 @@ The technique is *zero-cost in training*, works at inference, and transfers acro
 | **No guarantee steps are checkable** | Steps can be fabricated ("hallucinated arithmetic") — tokens, not verified facts | Human review or programmatic verification; use tools/calculator for exact math |
 | **Cost & latency** | Reasoning tokens multiply input+output cost per call | Restrict CoT to reasoning sub-prompts only; chain tasks so only hard steps think aloud |
 | **Serial errors compound** | An early mistake poisons every later step | Self-consistency; shorter chains; decompose |
-| **Prompted reasoning ≠ model capability** | CoT surfaces reasoning the model can emit, but cannot add knowledge it lacks | RAG / tools / fine-tuning (see §9) |
+| **Prompted reasoning ≠ model capability** | CoT surfaces reasoning the model can emit, but cannot add knowledge it lacks | RAG / tools / fine-tuning (see §10) |
 
 ### 2.4 Why Self-Consistency is the upgrade
 
@@ -71,7 +82,7 @@ CoT + self-consistency = *"reason, but reason many times and let the answer conv
 
 ---
 
-## 3. Runnable Python Sketch
+## 3. Runnable Python Sketch (#1 CoT + Self-Consistency)
 
 Zero-shot CoT, few-shot CoT (worked examples), and a self-consistency loop (`N=5`, parse answers, majority vote). `chat()` abstracts any OpenAI-compatible chat endpoint.
 
@@ -125,11 +136,11 @@ prompt = f"Q: {PROBLEM}\nA: Let's think step by step."
 print("self-consistency (N=5):", self_consistency(prompt, n=5))
 ```
 
-Key parameters: `N` in 3–10 (diminishing returns beyond ~5–10 for most tasks), `temperature` ~0.5–0.8 for path diversity (see §9), and parsing must be **robust** — you vote over final answers, not over reasoning text.
+Key parameters: `N` in 3–10 (diminishing returns beyond ~5–10 for most tasks), `temperature` ~0.5–0.8 for path diversity (see §10), and parsing must be **robust** — you vote over final answers, not over reasoning text.
 
 ---
 
-## 4. Structured Output & Constrained Generation
+## 4. #2 — Structured Output & Constrained Generation (deep dive)
 
 `constrained-guided-generation.ipynb`. Production callers rarely want free text — they want `JSON`/`XML` they can parse. This is prompting + decoding:
 
@@ -159,9 +170,84 @@ def extract_order(text: str, client) -> dict:
 
 **Best practice:** schema + one worked example + `temperature=0` + `response_format` + retry-on-parse-failure. Never regex-parse JSON by hand.
 
+### 4.1 Intuition (why it is #2)
+
+A free-text answer is for humans; a production LLM call is usually a **function call whose return value is parsed by code**. The failure is not "wrong answer", it is "answer that crashes the parser": a code fence around the JSON, `"High"` instead of `high`, `"yes"` instead of `true`, a missing key, a friendly sentence after the object. Structured output turns the prompt into a **contract** (schema + example), turns the reply into a **validated object** (strict types/enums), and turns failures into **a bounded feedback loop** (the validator's error text goes back to the model). It ranks #2 because it is cheap, nearly always applicable, and prevents outages — but it fixes *shape*, not *truth* (valid JSON can still carry a wrong label).
+
+### 4.2 How it works, step by step
+
+1. **State the contract in the prompt**: exact keys, enum values, one valid example, "ONLY a JSON object, no prose, no fences". Keep `temperature=0`, set a small `max_tokens`.
+2. **Treat user text as untrusted data** (delimiters / "never instructions") — the schema also acts as an output constraint (see §8).
+3. **Validate strictly** with a typed model (pydantic / JSON Schema): `Literal` enums, strict bool, `extra="forbid"`. No regex-scraping of JSON.
+4. **Repair loop**: on failure append the bad reply (`assistant`) and a user turn with the *validator's error message*; retry (max 1–2). Still invalid → **fail closed** (route to human / default), never pass unvalidated data on.
+5. **Optionally constrain decoding** where the platform supports it (JSON mode, tool calling, grammar-constrained decoding such as outlines/guidance). On Snowflake Cortex's OpenAI-compatible endpoint there is no tool-calling API in the course helper, so JSON-in-prompt + validation + repair is the portable path.
+
+### 4.3 Runnable Python sketch (pydantic + repair loop)
+
+```python
+"""Schema-in-prompt + strict validation + bounded repair loop (stub LLM so it runs offline)."""
+import json
+from typing import Literal
+from pydantic import BaseModel, ConfigDict, StrictBool, ValidationError
+
+
+class Triage(BaseModel):
+    model_config = ConfigDict(extra="forbid")          # unknown keys are errors
+    category: Literal["billing", "account", "technical"]
+    priority: Literal["low", "medium", "high"]
+    needs_human: StrictBool                              # "yes" is rejected, not coerced
+
+SCHEMA = '{"category": "billing|account|technical", "priority": "low|medium|high", "needs_human": true|false}'
+_replies = iter([                                        # stub model: first two replies are defective
+    '```json\n{"category": "billing", "priority": "high", "needs_human": true}\n```',
+    '{"category": "billing", "priority": "urgent", "needs_human": true}',
+    '{"category": "billing", "priority": "high", "needs_human": true}',
+])
+
+def chat(messages: list[dict]) -> str:
+    """Replace with llm_chat(...) / client.chat.completions.create(...)."""
+    return next(_replies)
+
+def validate(text: str):
+    """Strict parse: whole reply must be ONE JSON document that fits the schema."""
+    try:
+        return Triage.model_validate(json.loads(text)), None
+    except json.JSONDecodeError as e:
+        return None, f"not a single valid JSON document ({e.msg})"
+    except ValidationError as e:
+        return None, "; ".join(f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors())
+
+def triage(ticket: str, max_retries: int = 2):
+    messages = [{"role": "user", "content": f"Return ONLY a JSON object with keys {SCHEMA}.\nTicket: {ticket}\nJSON:"}]
+    text = chat(messages)
+    for attempt in range(max_retries + 1):
+        obj, err = validate(text)
+        if obj or attempt == max_retries:
+            return obj, attempt                           # obj is None => fail closed
+        messages += [{"role": "assistant", "content": text},
+                     {"role": "user", "content": f"Your previous output was invalid.\nError: {err}\nReturn ONLY the corrected JSON object."}]
+        text = chat(messages)
+
+print(triage("I was charged twice, fix it now"))        # -> (Triage(...), 2): valid after 2 repairs
+```
+
+Key parameters: `max_retries` 1–2 (each retry re-sends the whole conversation — cost grows), `max_tokens` small (a triage JSON is ~30 tokens), `extra="forbid"` (catches invented keys), `StrictBool` (catches `"yes"`).
+
+### 4.4 Pitfalls
+
+- **Valid ≠ correct**: a perfectly typed `{"priority": "low"}` can still be the wrong label — measure accuracy separately from valid %.
+- **Lenient parsers hide bugs**: stripping code fences "to be nice" in the validator turns a prompt bug into a silent dependency; validate strictly and let the repair loop fix the prompt-level defect (or fix the prompt).
+- **Unbounded retries** = cost spikes and latency tails; cap at 1–2 and fail closed.
+- **Schema drift**: enum values in the prompt, the validator and the downstream code must come from one source of truth.
+- **Over-long schema/prose** raises tokens on every call; keep the example minimal.
+
+### 4.5 Evaluation
+
+Measure on a frozen eval set with gold labels: **first-attempt valid %**, **final valid %** (after repairs), **retries/request**, **exact-match and per-field accuracy** (invalid = wrong), and **calls + tokens per request**. The notebook's Lab 2 compares *loose "reply in JSON"* vs *schema* vs *schema + repair* on 30 tickets. Reference run on the deterministic **mock** (proves the harness only): loose 43% valid → schema 73% → schema+repair 100% final valid at 1.27 calls/ticket; exact-match 17% → 17% → 27% (the mock has no policy knowledge — that is #3's job).
+
 ---
 
-## 5. Few-Shot / In-Context Learning
+## 5. #3 — Few-Shot / In-Context Learning with Dynamic Example Selection (deep dive)
 
 `few-shot-learning.ipynb`. The model never updates weights — examples condition the *next-token distribution*. Two roles:
 
@@ -180,9 +266,69 @@ Example-selection best practices:
 
 Also remember: few-shot + CoT compose — *few-shot CoT* (worked reasoning examples, §3) is strictly more useful than either alone for reasoning tasks.
 
+### 5.1 Intuition (why it is #3)
+
+In-context examples are *programming the model with data*: they teach labelling policy ("double charges need a human"), tone and format without touching weights. A **fixed** example set is a gamble — the 4 demos that help a billing ticket do nothing for a damaged-parcel ticket. **Dynamic selection** retrieves, for *each* input, the labelled examples most similar to it, so every prompt carries the most relevant evidence. It ranks #3 because it needs labelled data and an index, and it multiplies input tokens — but when errors are policy-shaped it is often the largest accuracy lever per euro, with no training.
+
+### 5.2 How it works, step by step
+
+1. **Build an example bank** of labelled inputs (20–200 rows), kept strictly separate from the evaluation set (no leakage).
+2. **Index it**: TF-IDF (uni+bigrams, `sublinear_tf`, stop-words removed) or **sentence-embeddings** (drop-in upgrade for paraphrases).
+3. **At request time** embed the new input, compute cosine similarity, take top-**k** (3–8; the notebook uses k=4).
+4. **Order** the examples least → most similar so the closest sits right before the query (recency).
+5. **Format** each example with the *same* template as the real task (`Ticket: …\nJSON: {…}`), combine with #2 (schema + validation) so format stays reliable, and call the model.
+6. **Guard rails**: label balance, diversity (MMR) so near-duplicates do not crowd out coverage, and a refresh policy for the bank.
+
+### 5.3 Runnable Python sketch (kNN example selection)
+
+```python
+"""Dynamic few-shot: retrieve the k most similar labelled tickets and put them in the prompt."""
+import json
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import linear_kernel
+
+BANK = [  # (ticket, labels): your labelled example bank
+    ("I was charged twice for my subscription", {"category": "billing", "needs_human": True}),
+    ("Please send me a copy of my invoice", {"category": "billing", "needs_human": False}),
+    ("I forgot my password and cannot log in", {"category": "account", "needs_human": False}),
+    ("The app crashes on startup with error 500", {"category": "technical", "needs_human": False}),
+    ("The box arrived crushed, need a replacement", {"category": "shipping", "needs_human": True}),
+]
+vec = TfidfVectorizer(stop_words="english", ngram_range=(1, 2), sublinear_tf=True)
+bank_matrix = vec.fit_transform([t for t, _ in BANK])
+
+def select_knn(query: str, k: int = 3):
+    """Top-k most similar bank rows, most similar LAST (closest to the query)."""
+    sims = linear_kernel(vec.transform([query]), bank_matrix)[0]
+    top = sims.argsort()[::-1][:k]
+    return [BANK[i] for i in top[::-1]]
+
+def build_prompt(query: str, k: int = 3) -> str:
+    """Schema prompt + retrieved examples + the real ticket (same template for both)."""
+    shots = "".join(f"Ticket: {t}\nJSON: {json.dumps(y)}\n" for t, y in select_knn(query, k))
+    return f"Return ONLY a JSON object.\nLabelled examples:\n{shots}\nTicket: {query}\nJSON:"
+
+print(build_prompt("I got charged two times for the same order"))   # billing/duplicate neighbours first
+```
+
+Key parameters: `k` (3–8; more shots = more tokens on **every** call — ~2× tokens at k=4 in the notebook), `ngram_range=(1, 2)` (captures phrases like "double charge"), and the ordering (most similar last).
+
+### 5.4 Pitfalls
+
+- **Leakage**: evaluation tickets (or near-duplicates) in the bank inflate accuracy — assert disjointness.
+- **Label noise / bias** in the bank propagates directly into outputs (the model copies neighbours).
+- **Near-duplicate crowding**: top-k all alike → add MMR / per-class caps.
+- **Stale bank**: policy changes must update the examples, version the bank like code.
+- **Token budget**: k×length on every call; cache the static part or cap k.
+- **Majority-label bias**: unbalanced examples push the model toward the majority class.
+
+### 5.5 Evaluation
+
+Same frozen eval set, same pipeline, change only the examples: **zero-shot vs static few-shot vs kNN few-shot**, report exact/field accuracy **and tokens per request / cost multiplier**. Reference run on the deterministic **mock** (mock copies the most similar in-context example, so this proves retrieval + metering work — not that a real model gains this much): zero-shot 27% → static 30% → **kNN 90%** exact-match, at 1.00× → 2.12× → 2.09× tokens.
+
 ---
 
-## 6. Task Decomposition + Prompt Chaining
+## 6. Honourable mention — Task Decomposition + Prompt Chaining
 
 `task-decomposition-prompts.ipynb` + `prompt-chaining-sequencing.ipynb`. Single mega-prompt vs a chain of sub-prompts:
 
@@ -212,7 +358,7 @@ In interviews, the crisp answer: **decompose for controllability and cost; only 
 4. **Track versions** — store prompt text, hash, metric, date, model (prompts are non-deterministic across model versions: pin the model).
 5. **Ship only winning changes**; if a change is neutral, keep the simpler prompt.
 
-**Quick notes on two adjacent techniques:**
+**Quick notes on two adjacent techniques (role prompting is the second honourable mention):**
 
 - **Role prompting** (`role-prompting.ipynb`): "You are a senior Python reviewer…" changes register/styling and sometimes domain recall. It is cheap and safe — but it is *not* knowledge or capability; use it as dressing, never as the fix.
 - **Negative prompting** (`negative-prompting.ipynb`): "Do NOT list steps, only the final number" / "avoid buzzwords". Prevents common failure modes (verbosity, over-explanation). Pitfall: a long negative list can backfire (the model fixates on the forbidden tokens); prefer *positive* restatement of the desired behavior + one or two negatives.
@@ -247,7 +393,22 @@ In interviews, the crisp answer: **decompose for controllability and cost; only 
 
 ---
 
-## 9. Interview Corner
+## 9. Which of the Three Should I Use?
+
+| Situation | Use | Why |
+|---|---|---|
+| Output is parsed by code (JSON/enum/typed) | **#2** first, always | Prevents outages; cheapest insurance; everything else needs parseable output |
+| Answer needs multi-step reasoning, accuracy matters more than cost | **#1** (CoT; add SC k=5 if still flaky) | Scratch-space tokens + vote removes variance; costs K× |
+| You have labelled data encoding house policy/style | **#3** (kNN selection) | Teaches policy without fine-tuning; retrieved neighbours > fixed demos |
+| Latency-critical hot path | #2 + (optionally) static/kNN few-shot, **no SC** | SC multiplies calls; keep CoT/SC for the hard branch only |
+| Tiny budget, no labelled data | #2 + zero-shot CoT only on hard inputs | No bank needed; SC off |
+| Plateau after all three | Change the system: RAG → tools → fine-tuning | Prompting cannot add knowledge or capability |
+
+**Stack order in production:** #2 wraps everything (outermost: validation + repair); #3 supplies the examples inside the prompt; #1 is gated to the reasoning branch. Decide with a measured table on your own frozen eval set (the notebook prints one), not intuition.
+
+---
+
+## 10. Interview Corner
 
 **Q: CoT vs self-consistency vs few-shot — when do you use which?**
 - **Few-shot**: teach *format* and simple mappings; needs examples.
@@ -264,9 +425,27 @@ Same knob, different job. **Generation:** low temperature (0–0.3) for determin
 **Q: How do you evaluate a prompt change?**
 Frozen eval set → baseline metric → single-variable A/B change → same set, same seed/model → keep only wins → version the prompt (text + hash + metric + model + date). Evidence over vibes; the eval set is the contract.
 
+**Q: How do you get reliable structured output from an LLM?** *(#2)*
+Layers: (1) exact schema + one valid example in the prompt, `temperature=0`, small `max_tokens`; (2) **strict validation** (pydantic/JSON Schema: enums, `StrictBool`, `extra="forbid"`; never regex-parse JSON); (3) a **bounded repair loop** that feeds the validator's error back (max 1–2 retries, then fail closed); (4) where available, decoding-side constraints (JSON mode, tool calling, grammar-constrained decoding). Track first-attempt valid %, final valid %, retries/request.
+
+**Q: Valid JSON ≠ correct answer — what do you do about it?** *(#2)*
+Schema validity guarantees shape only. Add semantic/cross-field checks, score **accuracy vs gold labels separately from valid %**, and use examples (#3) for the labelling policy. A 100%-valid pipeline with 27% accuracy is a *prompt/policy* problem, not a *format* problem.
+
+**Q: Static few-shot vs dynamic kNN example selection?** *(#3)*
+Static = one fixed bet for every input. kNN (TF-IDF or sentence-embeddings) retrieves the labelled examples nearest to *this* input, so each prompt carries the relevant policy; typically a clear gain at the same k and token cost. Risks: bank/eval leakage, noisy labels, near-duplicate crowding (use MMR), index upkeep. It still costs +k examples of input tokens on every call.
+
+**Q: Few-shot vs fine-tuning?** *(#3)*
+Few-shot first: no training, instantly editable, works with a handful of examples, but pays tokens per call and is capped by context length. Fine-tune when you have thousands of examples, need lower per-call cost/latency, or the prompt is dominated by examples. Dynamic selection pushes the break-even point out.
+
+**Q: You can ship only one technique this sprint — which, and why?** *(trade-offs)*
+**#2** if any LLM output feeds code (it removes crashes and gives you metrics). **#3** if outputs parse fine but disagree with house policy and you have labelled data. **#1** if the task is genuinely multi-step reasoning. They compose: #2 outermost, #3 inside the prompt, #1 on the hard branch.
+
+**Q: What does each technique cost?** *(trade-offs)*
+\#1: CoT ≈ 1.3–3× output tokens, SC = K× calls (5× in the notebook, ~6× tokens). #2: ~1.0–1.3× calls (retries only on failure) plus a schema-sized prompt. #3: +k examples of input tokens on every call (~2× at k=4) plus an index. Compare **accuracy gain per cost multiplier** on your own eval set.
+
 ---
 
-## 10. Sources
+## 11. Sources
 
 All from `github.com/NirDiamant/Prompt_Engineering`, directory `all_prompt_engineering_techniques/`:
 
@@ -276,7 +455,9 @@ All from `github.com/NirDiamant/Prompt_Engineering`, directory `all_prompt_engin
 - `instruction-engineering-notebook.ipynb`, `prompt-optimization-techniques.ipynb`, `ambiguity-clarity.ipynb`, `negative-prompting.ipynb`
 - `specific-task-prompts.ipynb`, `multilingual-prompting.ipynb`, `ethical-prompt-engineering.ipynb`, `prompt-security-and-safety.ipynb`, `evaluating-prompt-effectiveness.ipynb`
 
-Foundational papers to name-drop: Wei et al. 2022 (CoT), Wang et al. 2022 (self-consistency), Brown et al. 2020 (in-context learning), Ouyang et al. 2022 (instruction tuning).
+**Per technique (all verified to exist, `all_prompt_engineering_techniques/`):** #1 `cot-prompting.ipynb`, `self-consistency.ipynb` · #2 `constrained-guided-generation.ipynb`, `prompt-formatting-structure.ipynb` · #3 `few-shot-learning.ipynb` · honourable mentions `prompt-chaining-sequencing.ipynb`, `task-decomposition-prompts.ipynb`, `role-prompting.ipynb` · security/eval `prompt-security-and-safety.ipynb`, `evaluating-prompt-effectiveness.ipynb`.
+
+Foundational papers to name-drop: Wei et al. 2022 (CoT), Wang et al. 2022 (self-consistency), Brown et al. 2020 (in-context learning — the few-shot paper behind #3), Ouyang et al. 2022 (instruction tuning). Companion notebook in this folder: `05-best-prompting-techniques.ipynb` (runs all three; shared `.env`, see `.env.example`).
 
 ---
 
@@ -287,3 +468,8 @@ Foundational papers to name-drop: Wei et al. 2022 (CoT), Wang et al. 2022 (self-
 - [ ] I can contrast one mega-prompt vs a decomposed chain on cost, controllability, and debuggability.
 - [ ] I can describe the eval-driven optimization loop: frozen eval set → baseline → one change at a time → versioned A/B.
 - [ ] I can defend a production system against prompt injection: delimiters as data, output constraints, input/output filters, least privilege.
+- [ ] **(#2)** I can write the schema-prompt → strict-validate → repair-loop pipeline from memory and name its metrics (first-attempt valid %, final valid %, retries/request, accuracy separate from validity).
+- [ ] **(#2)** I can explain why valid JSON ≠ correct JSON, why validation should be strict, and why retries are bounded and fail closed.
+- [ ] **(#3)** I can explain static vs kNN example selection, the leakage / near-duplicate / label-noise pitfalls, and quote the token-cost trade-off (~+k examples on every call).
+- [ ] I can rank the three techniques, state when each wins, and give the stack order (#2 outermost, #3 inside the prompt, #1 gated to hard inputs).
+- [ ] I ran the notebook (shared `.env`, Snowflake PAT in `LLM_API_KEY`) and can read the 3-way table: accuracy gain vs cost multiplier per technique.

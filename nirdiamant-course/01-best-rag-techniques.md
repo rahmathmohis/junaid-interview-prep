@@ -2,7 +2,44 @@
 
 > Derived from the Nir Diamant GenAI course — `github.com/NirDiamant/RAG_Techniques` (notebooks under `all_rag_techniques/`), `evaluation/` notebooks, and `github.com/NirDiamant/Controllable-RAG-Agent`.
 >
-> **Headline thesis:** the single best *advanced* RAG technique in the course is **Corrective RAG (CRAG)** — it grades its own retrieval and corrects it instead of trusting it. The best *production* stack is **hybrid/fusion retrieval → reranking → contextual chunk headers → a correctness gate (CRAG/Self-RAG)**. Semantic-only vector RAG fails on multi-hop, ambiguous, or out-of-date questions; a correctness-gated pipeline recovers from bad retrieval instead of hallucinating.
+> **Top 3, ranked:** **#1 Corrective RAG (CRAG)** · **#2 Hybrid fusion (BM25 + dense, RRF) + cross-encoder reranking (+ contextual chunk headers)** · **#3 Self-RAG** — see [Top 3 at a glance](#top-3-at-a-glance) below.
+>
+> **Headline thesis (#1):** the single best *advanced* RAG technique in the course is **Corrective RAG (CRAG)** — it grades its own retrieval and corrects it instead of trusting it. The best *production* stack is **hybrid/fusion retrieval → reranking → contextual chunk headers → a correctness gate (CRAG/Self-RAG)**. Semantic-only vector RAG fails on multi-hop, ambiguous, or out-of-date questions; a correctness-gated pipeline recovers from bad retrieval instead of hallucinating.
+
+---
+
+## Top 3 at a glance
+
+The course's RAG material boils down to three techniques, ranked by how much *trust* they add to a production assistant. They are **not** mutually exclusive — #2 is the backbone that #1 and #3 sit on.
+
+| Rank | Technique | One-line why | When to pick it | Cost / latency | Course source |
+|---|---|---|---|---|---|
+| **#1** | **Corrective RAG (CRAG)** | Only technique that *recovers* from bad retrieval: grade → route → (web) → refine | Stale/incomplete KB, drifting questions, web is an acceptable source | ~2 LLM calls (grader + generator) + a web call on bad retrieval; +200–1500 ms | `all_rag_techniques/crag.ipynb` |
+| **#2** | **Hybrid fusion (BM25 + dense, RRF) + cross-encoder rerank (+ contextual chunk headers)** | Fixes the *recall and ranking* errors that cause most bad answers; cheapest big win | Always — it is the retrieval backbone; the only thing you do when budget is tiny | 1 generation call; reranker = O(shortlist) forward passes (tens of ms on CPU); headers = one-off index-time cost | `all_rag_techniques/fusion_retrieval.ipynb`, `all_rag_techniques/reranking.ipynb`, `all_rag_techniques/contextual_chunk_headers.ipynb` |
+| **#3** | **Self-RAG** | Decides *whether* to retrieve and checks the *answer* against the evidence; abstains instead of guessing | Mixed traffic (small talk, off-topic), closed-world/regulated domains where a confident wrong answer is costly | ~4-5 LLM calls per question (gate, IsRel, draft, IsSup, IsUse) + 2 per regeneration | `all_rag_techniques/self_rag.ipynb` |
+
+### Run it yourself
+
+> **Notebook:** [`01-best-rag-techniques.ipynb`](01-best-rag-techniques.ipynb) (same folder) runs **all three techniques** on one "BrightDesk SaaS support assistant" scenario and ends with a measured 3-way table.
+> **Setup:** put your **Snowflake PAT** in the **ONE shared `.env`** (see [`.env.example`](.env.example)): `LLM_API_KEY` = a valid PAT (Snowsight → Profile → Programmatic access tokens), `LLM_MODEL` = the Cortex model; optional `TAVILY_API_KEY` for live web fallback. Notebooks read it through `course_env.py`. No/invalid key → every LLM step falls back to a *labelled* mock and the notebook still runs top to bottom.
+
+**Measured on the notebook's mock path** (no live LLM; 9-chunk BrightDesk KB, MiniLM embeddings + ms-marco cross-encoder):
+
+| Retrieval ablation (12 questions) | Recall@1 | Recall@2 | MRR@5 |
+|---|---|---|---|
+| dense only | 0.67 | 0.83 | 0.806 |
+| BM25 only | 0.67 | 0.83 | 0.771 |
+| hybrid (RRF) | 0.83 | 0.92 | 0.892 |
+| hybrid + rerank | 0.83 | **1.00** | **0.917** |
+| hybrid + contextual headers + rerank | 0.83 | 0.92 | 0.903 |
+
+| 3-way (12 questions: 6 KB, 2 web-only, 2 chit-chat, 2 unsupported-claim traps) | Correct | LLM calls/q | Routes used |
+|---|---|---|---|
+| #1 CRAG | 8/12 (KB 6/6, web 2/2, chat 0/2, trap 0/2) | 2.0 | retrieved 6 · retrieved+web 4 · web_fallback 2 |
+| #2 Hybrid + rerank (no gate) | 6/12 (KB 6/6, web 0/2, chat 0/2, trap 0/2) | 1.0 | retrieved (ungated) 12 |
+| #3 Self-RAG | **10/12** (KB 6/6, web 0/2, chat 2/2, trap 2/2) | 3.9 | self_rag 6 · abstain 4 · no_retrieve 2 |
+
+Read it as: every technique wins the column that stresses *its* failure mode — CRAG owns the web-only facts, Self-RAG owns chit-chat and traps, hybrid+rerank is the cheapest and ties on plain KB questions. Faithfulness is 1.00 for all three on the mock path because the mock generator is extractive (faithful by construction); the live-LLM run is where faithfulness separates. Mock *drafting* in Self-RAG is simulated (an over-confident first draft); the critics, regenerate and abstain logic are real code. Small corpus (9 chunks) ⇒ differences are directional, not statistically significant.
 
 ---
 
@@ -26,7 +63,7 @@ RAG and fine-tuning solve different problems. Fine-tuning bakes knowledge *into 
 
 The course's `simple_rag.ipynb` is the minimal recipe (chunk → embed → store → retrieve → inject → generate) and `reliable_rag.ipynb` is the production-hardened version that adds sentence-window retrieval, reranking, and an evaluation harness. Rule of thumb to quote in interviews: *"fine-tune for **behavior**, RAG for **facts**."*
 
-## 2. Why CRAG is the best single technique
+## 2. #1 — Why CRAG is the best single technique
 
 **The failure mode of vanilla RAG.** A plain retrieve-then-generate pipeline assumes the top-k chunks are correct. In reality retrieval has a false-positive rate: top-k often returns *plausible-looking but irrelevant* chunks (out-of-date articles, wrong entities, partial matches). The generator then confidently elaborates on the wrong context — a hallucination that *looks* grounded.
 
@@ -68,7 +105,7 @@ Pick a model matched to your language/domain; embed **documents** at index time 
 
 `fusion_retrieval.ipynb` combines **dense** (semantic) and **sparse** (BM25/keyword) retrieval. Dense catches paraphrase, sparse catches exact identifiers, names, codes, and niche terms. Merge is done with **Reciprocal Rank Fusion (RRF)**:
 
-```
+```text
 score(d) = Σ over searches 1 / (k + rank(d, search))   with k ≈ 60
 ```
 
@@ -86,13 +123,13 @@ RRF is a rank-based merge — no score normalization needed between heterogeneou
 
 `hierarchical_indices.ipynb`: index documents at multiple granularities (summary level + section + sentence). Retrieve from the *small, precise* level, then pass the *bigger parent* (full section/document) to the generator. Combines retrieval precision with generation context. This is the "small-to-big retrieval" interview talking point.
 
-## 4. Corrective RAG (CRAG) in depth
+## 4. #1 in depth — Corrective RAG (CRAG)
 
 Course source: `all_rag_techniques/crag.ipynb` (also available as a runnable script, `all_rag_techniques_runnable_scripts/crag.py`).
 
 **Flow:**
 
-```
+```text
 Query
   │
   ▼
@@ -188,6 +225,68 @@ def crag_answer(query: str, llm, embedder, index, web_tool,
 - **Knowledge refinement** (strip generation + relevance filter) is what stops the web fallback from *adding* noise; both vector and web evidence pass through it.
 - CRAG composes *with* every building block in §3: fusion retrieval + reranking before the evaluator means fewer `Incorrect` calls, cheaper and faster.
 
+## 4b. #2 in depth — Hybrid fusion + cross-encoder reranking (+ contextual chunk headers)
+
+Course sources: `all_rag_techniques/fusion_retrieval.ipynb`, `all_rag_techniques/reranking.ipynb`, `all_rag_techniques/contextual_chunk_headers.ipynb`.
+
+**Intuition.** Retrieval errors are the root cause of most RAG failures — and they come in two flavours. *Recall errors*: the right chunk is not in the candidate set (dense embeddings blur exact tokens like `SCIM`, `ticket.created`, error codes; BM25 misses paraphrase). *Ranking errors*: the right chunk is in the set but at rank 7, below distractors. Hybrid fusion attacks recall, the cross-encoder attacks ranking, and contextual headers attack the third silent failure — a chunk that has *lost its subject* ("Annual plans are billed yearly…" — which product?).
+
+**How it works, step by step.**
+
+1. **Index twice:** embed every chunk (dense, normalized) *and* build a BM25 index over the same chunks.
+2. **(Optional, index-time) contextual headers:** an LLM writes a ≤12-word header per chunk (document + topic); prepend it *before* embedding and BM25. One-off cost, no query-time cost.
+3. **Wide net:** per query take the top ~15–50 from dense and from BM25 independently.
+4. **RRF merge:** `score(d) = Σ 1/(k + rank_r(d))`, `k ≈ 60`; rank-only, so no score normalization is needed between a cosine and an unbounded BM25 score. A doc ranked 3rd by *both* beats a doc ranked 1st by one.
+5. **Cross-encoder rerank:** score `(query, chunk)` *jointly* for the fused top ~10–50, keep the best 3–5. Precision for the price of a small model on a short list.
+
+```python
+import numpy as np
+from rank_bm25 import BM25Okapi
+from sentence_transformers import SentenceTransformer, CrossEncoder
+
+embedder = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
+RRF_K = 60  # standard RRF smoothing constant
+
+def tokenize(t: str) -> list[str]:
+    import re
+    return re.findall(r"[a-z0-9]+", t.lower())
+
+def build_index(chunks: list[str], headers: list[str] | None = None):
+    """Index header-enriched chunks for BOTH dense and BM25 retrieval."""
+    texts = [f"{h}. {c}" for h, c in zip(headers, chunks)] if headers else chunks
+    emb = embedder.encode(texts, normalize_embeddings=True)
+    return {"texts": texts, "emb": np.asarray(emb), "bm25": BM25Okapi([tokenize(t) for t in texts])}
+
+def rrf(rank_lists: list[list[int]], top_k: int) -> list[int]:
+    """Reciprocal Rank Fusion over several ranked lists of doc ids."""
+    fused: dict[int, float] = {}
+    for ranked in rank_lists:
+        for pos, doc in enumerate(ranked):
+            fused[doc] = fused.get(doc, 0.0) + 1.0 / (RRF_K + pos + 1)
+    return sorted(fused, key=fused.get, reverse=True)[:top_k]
+
+def hybrid_rerank(query: str, idx: dict, wide: int = 15, shortlist: int = 10, top_k: int = 3) -> list[str]:
+    """BM25 ∪ dense -> RRF -> cross-encoder rerank."""
+    q = embedder.encode([query], normalize_embeddings=True)[0]
+    dense = np.argsort(idx["emb"] @ q)[::-1][:wide].tolist()
+    sparse = np.argsort(idx["bm25"].get_scores(tokenize(query)))[::-1][:wide].tolist()
+    cand = rrf([sparse, dense], top_k=shortlist)
+    scores = reranker.predict([(query, idx["texts"][i]) for i in cand])
+    best = [cand[j] for j in np.argsort(scores)[::-1][:top_k]]
+    return [idx["texts"][i] for i in best]
+```
+
+**Pitfalls.**
+
+- Reranking a list that **doesn't contain** the answer is useless — widen `wide`/`shortlist` first (recall before precision).
+- Cross-encoder latency scales with shortlist size × chunk length; cap both. Domain-mismatched rerankers can *hurt* — validate on your own set.
+- Mixing old and new embeddings after a model swap silently poisons the index; keep the embedder name in index metadata.
+- LLM-written headers can hallucinate context — generate them from the *document*, spot-check, and keep them short.
+- Tokenization matters for BM25 (`ticket.created` vs `ticket created`; strip possessives) and tiny corpora give noisy IDF.
+
+**Evaluation.** Build a gold set `(question, gold document, gold phrase)`; define a chunk as relevant only if it comes from the gold doc *and* contains the phrase. Report **Recall@k** and **MRR**, and **ablate** one ingredient at a time (dense → BM25 → hybrid → +rerank → +headers). On the notebook's 9-chunk KB: MRR 0.806 (dense) / 0.771 (BM25) → 0.892 (hybrid) → **0.917** (+rerank); adding headers gave 0.903, i.e. *no gain on a corpus this small* — headers pay off on large corpora with many look-alike chunks, so measure before shipping. Then check end-to-end with context precision/recall (`evaluation/end-2-end_rag_evaluation.ipynb`).
+
 ## 5. Self-RAG — reflection tokens
 
 Course source: `all_rag_techniques/self_rag.ipynb`.
@@ -214,6 +313,65 @@ The model can skip retrieval entirely when it doesn't need facts, then criticize
 | Best at | Recovering from *bad context* | Reducing *unnecessary* retrieval + self-verification |
 
 Both implement the same principle — **never trust retrieval blindly** — but CRAG is an architecture change you can bolt onto any stack, while Self-RAG is more of a model-behavior change. In production, teams usually start with CRAG-style gates because they don't require custom-trained reflectors.
+
+## 5b. #3 in depth — Self-RAG: gate, critique, regenerate or abstain
+
+Course source: `all_rag_techniques/self_rag.ipynb`.
+
+**Intuition.** CRAG judges the *retrieved documents*. It never checks what the generator *did* with them, and it always retrieves — even for "thanks!". Self-RAG adds reflection at four points: *should I retrieve?* (`Retrieve`), *is this passage relevant?* (`IsRel`), *is my answer supported by it?* (`IsSup`), *is the answer useful?* (`IsUse`). Because it evaluates the **answer**, it is the one technique that can catch a fluent, well-retrieved answer that adds an unsupported claim ("yes, we have a lifetime plan for $499").
+
+**How it works, step by step.**
+
+1. **Retrieve gate** — an LLM judge (or regex + best-chunk-score threshold) decides if the message needs KB facts. No → answer conversationally, zero retrieval.
+2. **Retrieve + `IsRel`** — hybrid + rerank (technique #2), then judge each passage; drop irrelevant ones. None left → **abstain**.
+3. **Draft** from the kept passages.
+4. **`IsSup`** — is every claim in the draft backed by the evidence (`fully / partially / no`)? Numbers and named entities are the usual culprits.
+5. **Regenerate strictly once** ("quote only, say you can't confirm otherwise"); if still `no` → **abstain**.
+6. **`IsUse`** — score utility 1–5 (log it; use it to pick among candidates in the paper's per-passage variant).
+
+```python
+ABSTAIN = "I can't confirm that from the knowledge base, so I'd rather not guess."
+
+def self_rag(query: str, llm, retrieve, max_regen: int = 1) -> dict:
+    """Self-RAG loop. `llm(prompt)->str`, `retrieve(query)->list[str]` (hybrid+rerank)."""
+    def ask_json(prompt: str):
+        import json
+        out = llm(prompt)
+        return json.loads(out[out.find("{"): out.rfind("}") + 1])
+
+    # [Retrieve] gate
+    if not ask_json(f'Needs product facts from a KB? JSON {{"retrieve": true|false}}.\n{query}')["retrieve"]:
+        return {"route": "no_retrieve", "answer": llm(f"Reply briefly, no product claims: {query}")}
+
+    # [IsRel] keep only relevant passages
+    passages = [p for p in retrieve(query)
+                if ask_json(f'Does the passage help answer the question? JSON {{"relevant": true|false}}.'
+                            f"\nQ: {query}\nP: {p}")["relevant"]]
+    if not passages:
+        return {"route": "abstain", "answer": ABSTAIN}
+
+    evidence = "\n".join(passages)
+    for attempt in range(max_regen + 1):
+        rule = "Quote facts exactly; add nothing; say you cannot confirm otherwise." if attempt else "Answer helpfully."
+        draft = llm(f"{rule}\nEVIDENCE:\n{evidence}\nQ: {query}")
+        # [IsSup] claim-level support check
+        sup = ask_json('Is every claim in ANSWER supported by EVIDENCE? JSON {"support": "fully|partially|no"}.'
+                       f"\nEVIDENCE:\n{evidence}\nANSWER: {draft}")["support"]
+        if sup == "fully" or (attempt == max_regen and sup == "partially"):
+            use = ask_json(f'Utility of ANSWER for Q, 1-5. JSON {{"utility": n}}.\nQ: {query}\nANSWER: {draft}')["utility"]
+            return {"route": "self_rag" if attempt == 0 else "self_rag (regen)", "answer": draft, "utility": use}
+    return {"route": "abstain", "answer": ABSTAIN}
+```
+
+**Pitfalls.**
+
+- **Cost/latency:** 4–5 LLM calls per question (+2 per regeneration). Batch the per-passage judgments into one call, gate cheaply first, and use a small model for the critics.
+- **Judge unreliability:** an LLM critic that shares the generator's blind spots will pass its own hallucinations — use a different/cheaper-but-strict model or a rule-based check for numbers/entities (as the notebook's heuristic does).
+- **Over-abstention:** too-strict `IsRel`/`IsSup` thresholds refuse answerable questions (in the notebook a hard paraphrase like "money-back window" gets no relevant passage under the mock critic) — tune on an eval set and track the abstain rate.
+- **No recovery path:** unlike CRAG, Self-RAG's answer to a KB gap is *"can't confirm"*, not a web search — fine for closed-world support bots, wrong for open-ended research.
+- The paper *trains* the reflection tokens; the course (and this guide) implements the same control flow with **prompted** critics — you lose some accuracy and gain flexibility.
+
+**Evaluation.** Build slices, not one number: (a) *chit-chat* — did it skip retrieval and avoid reciting the KB? (b) *answerable* — correctness vs gold; (c) *unanswerable / trap* — did it abstain rather than assert? (d) abstain rate on answerable questions (false-refusal rate); (e) faithfulness/groundedness (RAGAS) of non-abstained answers; (f) #LLM calls and latency per route. On the notebook: Self-RAG 10/12 (chat 2/2, trap 2/2) vs CRAG 8/12 and hybrid 6/12 — but 0/2 on web-only facts, where CRAG is 2/2.
 
 ## 6. Advanced architectures
 
@@ -260,6 +418,18 @@ RAG evals split into **retrieval metrics** (did we fetch the right paragraphs?) 
 
 **Pipeline-level advice from the course:** create a gold Q&A set over your corpus → evaluate retrieval (context precision/recall) **and** generation (faithfulness/relevancy) → A/B every change (chunk size, retriever, reranker) against the baseline → keep a smoke suite that runs on every index change. CRAG specifically is evaluated by measuring how often the evaluator's verdict matches human judgment, and whether the web-fallback answers score higher on faithfulness than the original wrong-context answers.
 
+## 7b. Which of the three should I use?
+
+| Situation | Pick | Why |
+|---|---|---|
+| Closed, authoritative KB; failures are misses/rank errors; tight latency & cost | **#2 Hybrid + rerank (+ headers)** | 1 generation call; fixes recall and precision; prerequisite for the others |
+| KB stale/incomplete; questions drift outside it; web is acceptable | **#1 CRAG** | Recovers from bad retrieval with fresh evidence; refinement filters noise |
+| Mixed traffic (small talk), costly wrong answers, regulated/closed-world | **#3 Self-RAG** | Skips pointless retrieval, catches unsupported claims, abstains instead of guessing |
+| High stakes *and* open-world | **#2 → #3 → #1 stacked** | Backbone retrieves; Self-RAG critics verify the draft; CRAG's web fallback fills true KB gaps |
+| Almost no budget | **#2 only** | Everything else costs extra LLM calls per question |
+
+Rule of thumb: **always build #2 first; add the gate your failure analysis demands** (stale KB → CRAG; unsupported claims or small-talk traffic → Self-RAG) and re-run the same eval set after each addition.
+
 ## 8. Interview corner
 
 **Q: "Why didn't you just fine-tune?"**
@@ -280,6 +450,27 @@ RAG evals split into **retrieval metrics** (did we fetch the right paragraphs?) 
 **Q: "When would CRAG's web-search fallback hurt you?"**
 *When the corpus is authoritative and the web is not (internal docs, regulated data), or when latency/cost budgets are tight. In those cases an `Incorrect` verdict should escalate to a "can't answer based on available sources" response instead of a web call — refusing beats hallucinating.*
 
+**Q: "Why is RRF better than adding the BM25 and cosine scores?"**
+*The scores live on different scales (BM25 is unbounded, cosine ∈ [-1, 1]); a weighted sum needs per-query normalization and a tuned weight. RRF uses only ranks — `Σ 1/(60 + rank)` — so it is scale-free, rewards consensus between retrievers, and has one nearly-untuned constant.*
+
+**Q: "What does a cross-encoder buy over a bi-encoder, and what does it cost?"**
+*It reads `(query, chunk)` jointly, so it resolves qualifiers and negation a vector comparison blurs — in our ablation it moved MRR 0.892 → 0.917 and Recall@2 0.92 → 1.00. It costs one forward pass per candidate, so run it only on the fused shortlist (10–50) and cap chunk length.*
+
+**Q: "Do contextual chunk headers always help?"**
+*No — they restore lost subjects, which matters on large corpora with many look-alike chunks. On our 9-chunk KB they were neutral-to-slightly-worse (MRR 0.903 vs 0.917). Header generation is an index-time LLM cost, so ablate before adopting.*
+
+**Q: "How does Self-RAG decide not to retrieve, and why does it matter?"**
+*A `Retrieve` gate — an LLM judge or regex + a best-chunk-score threshold. It saves the retrieval/rerank/critic cost and, more importantly, stops "thanks!" from being answered with a KB dump (CRAG web-searched both chit-chat messages in our run).*
+
+**Q: "What does Self-RAG catch that CRAG lets through?"**
+*CRAG grades the retrieved documents, not the answer. Self-RAG's `IsSup` checks the generated answer claim-by-claim against the evidence, regenerates strictly once, and abstains if still unsupported — it was the only technique to pass both unsupported-claim traps (e.g., an invented "lifetime plan").*
+
+**Q: "CRAG vs Self-RAG vs hybrid+rerank — which first, and why?"**
+*Hybrid+rerank first: cheapest, always useful, and the other two consume its output. Then let failure analysis choose: stale/incomplete KB → CRAG; small-talk traffic or unsupported claims → Self-RAG. The measured trade-off: CRAG 2 LLM calls/q, Self-RAG ~4, hybrid 1.*
+
+**Q: "What is Self-RAG's weak spot relative to CRAG?"**
+*No recovery path: when the KB lacks the fact it abstains (0/2 on web-only questions in our run), whereas CRAG goes to the web (2/2). Pick by whether "I can't confirm" or "here's what the web says" is the acceptable failure mode.*
+
 ## 9. Sources
 
 All notebooks from `github.com/NirDiamant/RAG_Techniques`:
@@ -291,6 +482,8 @@ All notebooks from `github.com/NirDiamant/RAG_Techniques`:
 - Advanced architectures: `all_rag_techniques/raptor.ipynb`, `all_rag_techniques/Microsoft_GraphRag.ipynb`, `all_rag_techniques/light_rag.ipynb`, `all_rag_techniques/graph_rag.ipynb`, `all_rag_techniques/Agentic_RAG.ipynb`, `all_rag_techniques/memorag.ipynb`
 - Evaluation: `evaluation/evaluation_deep_eval.ipynb`, `evaluation/evaluation_grouse.ipynb`, `evaluation/end-2-end_rag_evaluation.ipynb`, `evaluation/define_evaluation_metrics.ipynb`
 - Related repo: `github.com/NirDiamant/Controllable-RAG-Agent`
+- Top-3 techniques (all verified to exist in `github.com/NirDiamant/RAG_Techniques`): #1 `all_rag_techniques/crag.ipynb`; #2 `all_rag_techniques/fusion_retrieval.ipynb`, `all_rag_techniques/reranking.ipynb`, `all_rag_techniques/contextual_chunk_headers.ipynb` (LlamaIndex variants: `fusion_retrieval_with_llamaindex.ipynb`, `reranking_with_llamaindex.ipynb`); #3 `all_rag_techniques/self_rag.ipynb`
+- Runnable companion for all three: [`01-best-rag-techniques.ipynb`](01-best-rag-techniques.ipynb) (shared `.env` via `course_env.py`)
 
 ---
 
@@ -301,3 +494,8 @@ All notebooks from `github.com/NirDiamant/RAG_Techniques`:
 3. **Compare CRAG vs. Self-RAG** on control point, fallback, and cost — and say when you'd pick one over the other.
 4. **Stack the production default and justify every piece:** hybrid/RRF → cross-encoder reranking → contextual chunk headers → correctness gate; know *which* failure each component kills.
 5. **Define the four RAGAS metrics** (faithfulness, answer relevancy, context precision/recall) and name the course's evaluation notebooks (`evaluation_deep_eval` / `evaluation_grouse` / `end-2-end_rag_evaluation`) plus when to run an end-to-end eval.
+6. **Explain the Top 3 and their ranking** (#1 CRAG, #2 hybrid+rerank(+headers), #3 Self-RAG) in one sentence each, and state why #2 is the backbone the other two sit on.
+7. **Write RRF from memory** (`Σ 1/(60 + rank)`), say why it beats a score sum, and describe the ablation order dense → BM25 → hybrid → +rerank → +headers with Recall@k / MRR.
+8. **Draw the Self-RAG loop** (Retrieve gate → IsRel → draft → IsSup → strict regenerate → abstain → IsUse) and name the two failures it fixes that CRAG does not (needless retrieval, unsupported claims).
+9. **Fill the decision table from memory** — which of the three for: stale KB, closed-world regulated bot, tiny budget, high-stakes open-world — and quote the cost of each in LLM calls per question.
+10. **Run the notebook** with the shared `.env` and explain why each technique wins the column it wins (CRAG: web-only facts; Self-RAG: chit-chat + traps; hybrid+rerank: cost).

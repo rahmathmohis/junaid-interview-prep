@@ -1,8 +1,17 @@
-# 06 — The Best LangGraph Technique: The Tool-Calling Agent Loop as a StateGraph
+# 06 — The Best LangGraph Techniques (TOP 3): ReAct StateGraph + Durable Checkpoints, Human-in-the-Loop Interrupts, Supervisor with Subgraphs
 
 *Study note from the Nir Diamant GenAI course pack (interview prep edition).*
 
-**Headline claim.** The single best LangGraph technique — the one every senior agent
+> **Run it yourself.** The sibling notebook
+> [`06-best-langgraph-techniques.ipynb`](06-best-langgraph-techniques.ipynb) runs all three
+> techniques on one weekly market-research agent and prints a measured 3-way comparison.
+> It uses the **ONE shared `.env`** of the course folder (copy `.env.example` → `.env`,
+> read through `course_env.py`): **put your Snowflake PAT in `LLM_API_KEY`**
+> (Snowsight > Profile > Programmatic access tokens; model = `LLM_MODEL`). Without a valid
+> token it still runs top-to-bottom on a clearly-labelled mock LLM; `TAVILY_API_KEY` is
+> optional (mock search when blank).
+
+**Headline claim (technique #1).** The single best LangGraph technique — the one every senior agent
 interview keeps circling back to — is building the **tool-calling agent loop as a
 `StateGraph`**: a typed, shared `state` (merging updates through **reducers**), one
 node function per step (*call the model → execute tools → decide*), a
@@ -16,6 +25,20 @@ The course's `langgraph-tutorial.ipynb` builds a StateGraph text-analysis workfl
 conditional edge routing a real production flow; `human_in_the_loop_approval_agent.ipynb`
 shows the interrupt pattern. This note goes intuition → code → advanced → interview
 answers.
+
+---
+
+## Top 3 at a glance
+
+| Rank | Technique | Why it ranks here | Pick it when | Cost / latency | Course source |
+|---|---|---|---|---|---|
+| **#1** | Tool-calling **ReAct loop as a `StateGraph`** + **durable checkpointer** (`SqliteSaver`/Postgres, `thread_id`) | Common denominator of every agent; persistence gives resume, replay, and is the prerequisite of #2 | Any tool-using agent; you need survive-a-restart | Lowest: 1 LLM call per loop turn; one checkpoint write per node | `GenAI_Agents/all_agents_tutorials/langgraph-tutorial.ipynb`; `agents-towards-production/tutorials/LangGraph-agent` |
+| **#2** | **Human-in-the-loop** `interrupt()` + `Command(resume=...)` (approve / reject / replace) | One primitive turns "the agent might be wrong" into "a human signs off before the irreversible write" | Any send / pay / publish / deploy / DB-write tool | Adds no LLM call; adds *human* latency (unbounded) + a few checkpoints | `GenAI_Agents/all_agents_tutorials/human_in_the_loop_approval_agent.ipynb` |
+| **#3** | **Supervisor multi-agent** with **subgraphs** (`Command(goto=...)`, step limits, `subgraphs=True` streaming) | Scales one overloaded agent into small, testable specialists with explicit, logged routing | Distinct skills / owners / prompts; the single agent is too big to prompt or test | Highest: +1 routing decision per hop (an LLM call when live) | `GenAI_Agents/all_agents_tutorials/multi_agent_collaboration_system.ipynb`, `project_manager_assistant_agent.ipynb` |
+
+**They are layers, not rivals:** #3's `publish_report` node *is* #2, and every graph
+persists like #1. Measured on the notebook's 4-task eval set (mock LLM, real SQLite):
+see [§6c](#6c-which-of-the-three-should-i-use).
 
 ---
 
@@ -115,7 +138,7 @@ time; with one, the same `thread_id` resumes the conversation.
 
 ---
 
-## 3. The Best Pattern: The Tool-Calling ReAct Loop as a StateGraph
+## 3. TECHNIQUE #1 — The Tool-Calling ReAct Loop as a StateGraph
 
 **Why this is *the* technique.** The ReAct tool loop is the common denominator of
 every serious agent — the course touches it everywhere: the doc-intake agent
@@ -219,7 +242,7 @@ rewrite the loop; you add a node and an edge.
 
 ---
 
-## 4. Persistence & Durability
+## 4. Persistence & Durability (technique #1, continued)
 
 **How checkpoints work.** A checkpointer captures the state's channel values
 (the *entire* `AgentState`) after each super-step and keys them by
@@ -266,7 +289,7 @@ deployment).
 
 ---
 
-## 5. Human-in-the-Loop (HITL) with Interrupts
+## 5. TECHNIQUE #2 — Human-in-the-Loop (HITL) with Interrupts
 
 **The idea.** Agents make mistakes; some actions are irreversible. HITL freezes
 the graph *at a decision point*, surfaces the pending action to a human, and only
@@ -282,7 +305,7 @@ def needs_approval(state: AgentState) -> dict:
     decision = interrupt(
         {"action": "send_email", "to": "admin@corp.com", "body": state["draft"]}
     )
-    if decision == "reject":
+    if decision != "approve":               # fail closed: anything unknown = reject
         return {"approved": False}          # graph continues on the "no" path
     return {"approved": True}               # proceed with the write
 ```
@@ -293,10 +316,10 @@ with `Command`:
 ```python
 # approval UI flow (server side)
 state = app.get_state(config)                # see the pending interrupt payload
-# approve
-app.invoke(Command(resume=None), config)     # continue along the happy path
+# approve  (use an explicit value: a bare resume=None means "no value" to LangGraph)
+app.invoke(Command(resume="approve"), config)  # continue along the happy path
 # reject
-app.invoke(Command(resume="reject"), config) # route down the "no" path
+app.invoke(Command(resume="reject"), config)   # route down the "no" path
 # edit: send back modified args, e.g. Command(resume={"body": "edited"})
 ```
 
@@ -307,8 +330,10 @@ builds exactly this on LangGraph 1.x).**
 - `interrupt()` resumes by **re-executing from the start of its node**, so keep the
   interrupted node idempotent (recompute, don't double-write).
 - `approve`, `reject`, and `replace` are all the same primitive — you resume with
-  `None`, a rejection marker, or edited args respectively. The approval agent's
-  "replace arguments" flow is just `Command(resume={"new": "args"})`.
+  an approval marker, a rejection marker, or edited args respectively. The approval
+  agent's "replace arguments" flow is just `Command(resume={"new": "args"})`. Do not
+  encode "approve" as `resume=None`/`{}` (LangGraph reads `None` as "no value" and an
+  empty dict as an empty interrupt-id mapping).
 - Multiple interrupts in one node are matched by their `id`
   (seen via `get_state(config).interrupts`) so a resume value reaches the right gate.
 - Alternate form without `interrupt()`: `interrupt_before=["node"]` in `compile()`
@@ -323,9 +348,95 @@ server side — this is the LangGraph-native version.)
 
 ---
 
+## 5b. Technique #2 deep dive — approve / reject / replace before a consequential write
+
+**Intuition.** The weekly report is *published* (written to disk / sent). An LLM can
+hallucinate a number; a human reviewer is cheaper than a retraction. `interrupt()` makes
+the pause a first-class, **checkpointed** state: the process may die, the human may take
+three days, and the thread is still waiting at the gate.
+
+**How it works, step by step.**
+1. The graph reaches the gate node (`publish_report`) after `draft_report`.
+2. The node calls `interrupt({...payload...})`. The runtime saves a checkpoint, stops,
+   and surfaces the payload (draft + allowed actions) via the `__interrupt__` stream
+   event / `get_state(cfg).interrupts`. `get_state(cfg).next == ("publish_report",)`.
+3. Later (any process) the client calls `invoke(Command(resume=<value>), cfg)`.
+4. The node **re-executes from its first line**; this time `interrupt()` *returns* the
+   resume value instead of pausing. The node maps it to a decision and only then writes.
+
+**Resume semantics (what the notebook's gate does):**
+
+| You resume with | Node does | `published` | File |
+|---|---|---|---|
+| `{"approved_action": "publish"}` | writes the draft | `True` | written |
+| `{"approved_action": "replace", "edited_body": "..."}` | writes the human's text | `True` | written (edited) |
+| `{"approved_action": "reject"}` | returns without writing | `False` | none |
+| garbage (`"maybe"`, unknown action, `42`) | **fails closed** = reject | `False` | none |
+| nothing (human never answers) | thread stays paused at the gate | unset | none |
+
+```python
+# gate.py — minimal HITL gate (LangGraph 0.6/1.x). Needs a checkpointer.
+from typing import TypedDict
+from langgraph.checkpoint.memory import InMemorySaver      # use SqliteSaver/Postgres in prod
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+
+class S(TypedDict):
+    draft: str
+    published: bool
+
+WRITES: list[str] = []                                      # proves "exactly one write"
+
+def publish(state: S) -> dict:
+    # Everything BEFORE interrupt() re-runs on resume -> keep it side-effect free.
+    decision = interrupt({"action": "publish", "draft": state["draft"],
+                          "allowed": ["publish", "reject", "replace"]})
+    act = decision.get("approved_action") if isinstance(decision, dict) else None
+    body = state["draft"]
+    if act == "replace" and decision.get("edited_body"):
+        body = decision["edited_body"]
+    if act in ("publish", "replace"):                       # the ONLY place a write happens
+        WRITES.append(body)
+        return {"published": True}
+    return {"published": False}                             # reject / unknown -> fail closed
+
+g = StateGraph(S)
+g.add_node("publish", publish)
+g.add_edge(START, "publish")
+g.add_edge("publish", END)
+app = g.compile(checkpointer=InMemorySaver())
+
+cfg = {"configurable": {"thread_id": "w49"}}
+app.invoke({"draft": "# Report", "published": False}, cfg)  # pauses at the gate
+print(app.get_state(cfg).next)                              # ('publish',)
+app.invoke(Command(resume={"approved_action": "replace", "edited_body": "# Edited"}), cfg)
+print(WRITES, app.get_state(cfg).values["published"])       # ['# Edited'] True
+```
+
+**Pitfalls.**
+- **Non-idempotent node:** code before `interrupt()` runs twice (once to pause, once on
+  resume). A write, an email, or `counter += 1` there double-fires — put side effects
+  *after* the interrupt and drive them only by the resume value.
+- **Fail open:** treating "anything but `reject`" as approve. Default to *reject*.
+- **`resume=None` / `{}` as approve:** LangGraph reads these as "no value" / "empty
+  mapping" — always resume with an explicit, validated dict.
+- **No checkpointer ⇒ no interrupt.** `InMemorySaver` loses a pending approval on restart:
+  use a durable store if the human may answer tomorrow.
+- **Several interrupts in one node** are matched by interrupt id/order — keep one gate
+  per node.
+- Waiting forever: add an SLA (a scheduler that resumes with `reject` after N hours).
+
+**Evaluation (what the notebook checks).** *Safety:* across the decisions
+`publish / reject / replace / publish` on four tasks, a file exists **iff** the decision
+was publish/replace — **0 unsafe writes**. *Fail-closed:* 3 garbage resume values → 0
+files. *Idempotency:* `WRITE_LOG` has no duplicate paths. *Durability:* all 4 gated
+threads are fully visible to a brand-new SQLite connection.
+
+---
+
 ## 6. Advanced: Subgraphs, Streaming, Retries, Observability
 
-**Subgraphs & the multi-agent supervisor.** A compiled graph is itself a node: you
+**Subgraphs & the multi-agent supervisor (full runnable treatment: §6b, technique #3).** A compiled graph is itself a node: you
 `compile()` a specialist agent and `add_node("researcher", research_agent)` it into
 a parent graph — the parent passes a (possibly slim) state slice in and gets a
 result back. That is how `multi_agent_collaboration_system.ipynb`,
@@ -374,6 +485,136 @@ stronger answer than "I log print statements".
 
 ---
 
+## 6b. TECHNIQUE #3 — Supervisor multi-agent with subgraphs (deep dive)
+
+**Intuition.** One ReAct agent that must research, calculate and write ends up with a
+huge prompt and a tool list nobody can test. Split it: three small **compiled subgraphs**
+(`researcher`, `analyst`, `writer`) and a **supervisor** that only decides *who works
+next*. A compiled graph is itself a node, so composition needs no new machinery — see
+`multi_agent_collaboration_system.ipynb` and `project_manager_assistant_agent.ipynb`.
+
+**How it works, step by step.**
+1. Parent `TeamState` and each subgraph schema share key names (`findings`, `analysis`,
+   `draft_report`): LangGraph passes those channels in and merges the output back, so
+   `add_node("researcher", researcher_graph)` just works. Put **reducer** keys
+   (`route_log`) only in the parent (a subgraph that returns them would double-append).
+2. The supervisor returns `Command(goto=<worker|END>, update={...})` — destination **and**
+   bookkeeping in one object; annotate it `Command[Literal[...]]` so the graph can be
+   drawn/validated. Workers have a fixed edge back to the supervisor.
+3. Routing = **LLM decision with a deterministic fallback.** On Snowflake Cortex (no
+   guaranteed native tool-calling) ask for strict JSON in the prompt
+   (`{"next": "researcher|analyst|writer|FINISH", "reason": "..."}`), parse the
+   first-`{`..last-`}` span, validate it (known worker; no `FINISH` before a draft) and
+   otherwise fall back to the rule "first missing field wins".
+4. **Step limits:** a soft `hops` counter in state ends the run gracefully; the hard
+   `recursion_limit` (default 25) raises `GraphRecursionError`.
+5. **Stream inside the specialists:** `stream(..., stream_mode="updates", subgraphs=True)`
+   yields `(namespace, chunk)`; `namespace == ()` is the parent, `("researcher:<id>",)` a
+   node *inside* that subgraph.
+
+```python
+# team.py — supervisor + subgraphs sharing state (LangGraph 0.6/1.x)
+import operator
+from typing import Annotated, Literal, TypedDict
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command
+
+class Team(TypedDict):
+    question: str
+    findings: str
+    analysis: str
+    hops: int
+    route_log: Annotated[list, operator.add]       # reducer lives ONLY in the parent
+
+class R(TypedDict):                                 # researcher subgraph schema (shared keys)
+    question: str
+    findings: str
+
+class A(TypedDict):                                 # analyst subgraph schema
+    findings: str
+    analysis: str
+
+def search(s: R) -> dict:
+    return {"findings": f"stub findings for {s['question']}"}   # call your search tool here
+
+def crunch(s: A) -> dict:
+    return {"analysis": f"avg growth computed from: {s['findings']}"}
+
+def sub(schema, fn, name):                          # compile a 1-node subgraph
+    g = StateGraph(schema); g.add_node(name, fn)
+    g.add_edge(START, name); g.add_edge(name, END)
+    return g.compile()
+
+MAX_HOPS = 6
+def supervisor(s: Team) -> Command[Literal["researcher", "analyst", "__end__"]]:
+    hops = s.get("hops", 0)
+    nxt = ("researcher" if not s.get("findings")
+           else "analyst" if not s.get("analysis") else END)   # <- or an LLM JSON decision
+    if hops >= MAX_HOPS:
+        nxt = END                                   # soft cap
+    return Command(goto=nxt, update={"hops": hops + 1, "route_log": [str(nxt)]})
+
+b = StateGraph(Team)
+b.add_node("supervisor", supervisor)
+b.add_node("researcher", sub(R, search, "search"))  # compiled graphs ARE nodes
+b.add_node("analyst", sub(A, crunch, "crunch"))
+b.add_edge(START, "supervisor")
+b.add_edge("researcher", "supervisor")
+b.add_edge("analyst", "supervisor")
+app = b.compile()
+
+for ns, chunk in app.stream({"question": "Q3 phones", "hops": 0, "route_log": []},
+                            {"recursion_limit": 25}, stream_mode="updates", subgraphs=True):
+    print(ns or "parent", list(chunk))
+```
+
+**Pitfalls.**
+- **Reducer key returned by a subgraph** (e.g. `route_log`) is appended twice — keep
+  reducers in the parent only, or give the subgraph its own schema without them.
+- **Supervisor that never finishes** (or says `FINISH` before there is a draft): validate
+  the LLM's JSON, keep the deterministic fallback, cap hops *and* set `recursion_limit`.
+- **Hallucinated routes:** free-text routing → use an enum menu and reject anything else.
+- **Cost:** each hop is an extra LLM call on the live path; don't use a supervisor where
+  a flat agent suffices.
+- **Different schemas:** if parent/subgraph keys don't overlap, wrap the subgraph in a
+  function node that maps state in and out.
+- Numbers must come from tools/code, not the writer LLM: add a `review` guard node that
+  checks the aggregate is present in the draft.
+
+**Evaluation (what the notebook checks).** On four tasks with known answers: report
+contains the independently computed average **and** the routing log is exactly
+`researcher → analyst → writer → FINISH` (routing accuracy); `GraphRecursionError` is
+raised for a deliberately looping supervisor with `recursion_limit=8`; the soft cap
+(`MAX_HOPS=2`) stops with `STOP(cap)`, no draft and **no publish gate**; the whole team
+thread (including the HITL pause) is visible to a fresh SQLite connection.
+
+---
+
+## 6c. Which of the three should I use?
+
+**Measured in the notebook** (4 tasks, mock LLM, real SQLite checkpoints, this machine —
+rerun it for your numbers; with live Cortex latency is dominated by model calls):
+
+| Technique | correct | top-level steps | inner steps | ms / task | checkpoints | unsafe writes | restart-ok |
+|---|---|---|---|---|---|---|---|
+| #1 ReAct + SQLite | 4/4 | 5.0 | – | 15 | 7 | – | 4/4 |
+| #2 ReAct + HITL gate | 4/4 | 7.0 | – | 23 | 9 | **0** | 4/4 |
+| #3 Supervisor + subgraphs | 4/4 | 8.0 | 6.0 | 75 | 10 | **0** | 4/4 |
+
+Same answer, rising orchestration cost: #2 adds the draft + gate steps, #3 adds a
+supervisor turn per worker plus the subgraph-internal nodes.
+
+| Your situation | Pick | Why |
+|---|---|---|
+| One agent, few tools, must survive restarts | **#1** | simplest; per-node checkpoints = resume, replay, `get_state` |
+| Any irreversible side effect (email, payment, publish, deploy, DB write) | **#1 + #2** | human signs off; fail-closed; idempotent node |
+| Prompt/tool list growing; research, maths, writing owned by different people | **#3** (with #1 persistence) | small testable specialists, explicit logged routing |
+| Tight latency / token budget | **#1** (+#2) | #3 adds a routing decision per hop |
+| Compliance / audit trail | **#2** on top of whichever | the decision lives in the checkpoint history |
+| Production default | **#1 + #2**, add **#3** when one agent becomes hard to prompt/test/own | layers compose: #3's gate *is* #2 |
+
+---
+
 ## 7. Interview Corner
 
 **Q: StateGraph vs LangChain chain vs a raw while-loop agent?**
@@ -419,6 +660,46 @@ tokens render live while the graph stays durable; "values" gives full state afte
 each node and "updates" gives per-node outputs. If asked about UX: stream tokens
 for the model's answers, and use `updates` to show tool-execution progress.
 
+**Q: (#2) `interrupt()` vs `interrupt_before=["node"]`?**
+`interrupt_before` pauses before *every* run of a node and carries no payload or resume
+value — fine for a coarse "stop before write_to_db". `interrupt()` is inside the node, can
+show a rich payload (the draft), receive a structured answer (publish/reject/replace) and
+be conditional (only above a risk threshold). Both need a checkpointer.
+
+**Q: (#2) What bugs does `interrupt()` invite?**
+The node restarts from its first line on resume, so anything before the call runs twice:
+keep it side-effect free and put the write after the interrupt, driven only by the resume
+value. Also fail closed on unknown resume values, never encode approve as `resume=None`,
+and use a durable checkpointer if the human can answer after a restart.
+
+**Q: (#3) How do a supervisor and its subgraphs share state?**
+Parent and subgraph use the same key names; LangGraph passes the shared channels in and
+merges the output back, so `add_node("researcher", compiled_graph)` needs no adapter.
+Reducer keys (e.g. `route_log`) belong only in the parent. Disjoint schemas → wrap the
+subgraph in a function node that transforms state in and out.
+
+**Q: (#3) How do you route with a model that has no reliable tool-calling (Snowflake Cortex)?**
+Ask for strict JSON in the prompt (`{"next": ...}`), parse the first-`{`..last-`}` span,
+validate against the menu (and sanity rules such as no `FINISH` before a draft), and fall
+back to a deterministic rule on any parse/HTTP failure. The graph must never depend on the
+model behaving.
+
+**Q: (#3) How do you stop a supervisor that loops?**
+Two layers: a soft `hops` counter that ends gracefully (`STOP(cap)`, no publish), and the
+hard `recursion_limit` (default 25) that raises `GraphRecursionError`. Plus validation of
+the routing output.
+
+**Q: Supervisor team vs one ReAct agent with many tools — trade-offs?**
+Flat agent: cheapest and simplest, fine until the prompt/tool list gets big. Supervisor:
++1 routing decision per hop (latency/tokens; in our run 8 top-level + 6 inner steps vs 5
+for the same answer) but small testable specialists, per-agent prompts and an auditable
+route log. Start flat; split when it hurts.
+
+**Q: Which of the three would you ship first, and in what order do you add the others?**
+\#1 with a durable checkpointer (everything else needs it), then #2 before the first
+side-effecting tool goes live, then #3 only when one agent is too big to prompt, test or
+own. They compose: the supervisor's final node is the same HITL gate.
+
 ---
 
 ## 8. Sources
@@ -436,7 +717,12 @@ for the model's answers, and use `updates` to show tool-execution progress.
   - `self_healing_code.ipynb`: run → catch → fix → retry loop with bounds
     (the retry/guardrail theme of Section 6).
   - `multi_agent_collaboration_system.ipynb`, `project_manager_assistant_agent.ipynb`,
-    `database_discovery_fleet.ipynb`: multi-agent / supervisor / fleet patterns.
+    `database_discovery_fleet.ipynb`: multi-agent / supervisor / fleet patterns
+    (technique #3; `multi_agent_collaboration_system.ipynb` existence re-checked on GitHub:
+    `all_agents_tutorials/multi_agent_collaboration_system.ipynb`).
+  - Technique ranking map: **#1** `langgraph-tutorial.ipynb` + `agents-towards-production`
+    `tutorials/LangGraph-agent`; **#2** `human_in_the_loop_approval_agent.ipynb`;
+    **#3** `multi_agent_collaboration_system.ipynb`, `project_manager_assistant_agent.ipynb`.
 - Nir Diamant, *agents-towards-production* (`github.com/NirDiamant/agents-towards-production`) —
   - `tutorials/LangGraph-agent`: stateful agent workflows with LangGraph (the
     "why graphs for stateful agents" grounding).
@@ -445,10 +731,20 @@ for the model's answers, and use `updates` to show tool-execution progress.
 
 ---
 
-## 5-Item Study Checklist
+- Companion runnable notebook: `06-best-langgraph-techniques.ipynb` (this folder) with the
+  shared `.env` / `course_env.py` (Snowflake Cortex; mock fallback).
+
+---
+
+## Study Checklist (all three techniques)
 
 - [ ] I can narrate the ReAct loop as a graph: `START → assistant → (conditional) → tools → assistant → ... → END`, and explain what each node and the router returns.
 - [ ] I can explain reducers with one sentence: nodes return deltas, and `add_messages` appends messages to shared state instead of overwriting (`langgraph-tutorial.ipynb`).
 - [ ] I can contrast `InMemorySaver` with Postgres/SQLite checkpointers, explain `thread_id`, and state why resume-after-restart requires durable persistence.
 - [ ] I can write the HITL pattern from memory: `interrupt()` before the write, `Command(resume=...)` for approve/reject/replace, and why a checkpointer is required (`human_in_the_loop_approval_agent.ipynb`).
 - [ ] I can list the advanced toolkit: subgraphs/supervisor composition, `stream_mode` (`values`/`updates`/`messages`), `retry`/`recursion_limit` guardrails, and LangSmith tracing (`tracing-with-langsmith`).
+- [ ] **#2** I can fill the resume-semantics table from memory (publish / replace / reject / garbage / no answer), explain why the node re-executes on resume, and write a gate that fails closed and writes exactly once.
+- [ ] **#2** I can contrast `interrupt()` with `interrupt_before` and say why `resume=None` is not "approve".
+- [ ] **#3** I can draw the supervisor graph (supervisor ⇄ researcher/analyst/writer subgraphs → publish gate), explain shared state keys vs parent-only reducers, and write a `Command(goto=..., update=...)` node.
+- [ ] **#3** I can name both step limits (soft `hops`, hard `recursion_limit`/`GraphRecursionError`), route with JSON-in-prompt plus a deterministic fallback, and stream inside subgraphs with `subgraphs=True`.
+- [ ] I can argue which of the three to pick for a given situation and quote the trade-off (same answer, 5 → 7 → 8 top-level steps in the notebook run).
