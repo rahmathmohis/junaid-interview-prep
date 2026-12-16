@@ -1,4 +1,4 @@
-# 05 — Best Prompting Techniques: the TOP 3 (Nir Diamant GenAI Course)
+﻿# 05 — Best Prompting Techniques: the TOP 3 (Nir Diamant GenAI Course)
 
 *Study guide for a senior-LLM interview. The claim defended here: the **three highest-leverage prompting techniques, ranked**, are **#1 Chain-of-Thought + Self-Consistency**, **#2 Structured output / constrained generation (schema + strict validation + repair loop)**, and **#3 Few-shot / in-context learning with dynamic example selection**. **CoT is still the best single technique** (it unlocks the hardest failure mode — multi-step reasoning) and **Self-Consistency is its highest-value upgrade**; #2 and #3 are what make a prompt survive production (parseable output, house policy). Honourable mentions: **prompt chaining / task decomposition** and **role prompting**. Everything else in the course is supporting cast: optimization, evaluation, and security.*
 

@@ -1,4 +1,4 @@
-# 01 · Best RAG Techniques — Interview Study Guide
+﻿# 01 · Best RAG Techniques — Interview Study Guide
 
 > Derived from the Nir Diamant GenAI course — `github.com/NirDiamant/RAG_Techniques` (notebooks under `all_rag_techniques/`), `evaluation/` notebooks, and `github.com/NirDiamant/Controllable-RAG-Agent`.
 >

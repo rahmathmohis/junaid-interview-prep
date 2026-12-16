@@ -1,4 +1,4 @@
-# 04 — Best Agent Memory Techniques: the TOP 3 (Nir Diamant Course)
+﻿# 04 — Best Agent Memory Techniques: the TOP 3 (Nir Diamant Course)
 
 > Interview study guide. Headline claim (technique **#1**): **the best memory approach is not a single technique — it is DUAL-MEMORY**: a short-term conversation buffer managed by **compaction** (sliding window / summary buffer / token budget) **plus** long-term stores with **retrieval**. The highest-leverage production implementation is **Mem0** (self-improving memory with hybrid vector + keyword + entity search that automatically extracts, updates and deletes memories). For relational / temporal reasoning, **knowledge-graph memory (Zep / Graphiti)** wins (technique **#2**). To keep either store small, fresh and precise you add **consolidation + reflection + forgetting** (technique **#3**). Learn all three; they compose.
 

@@ -1,4 +1,4 @@
-# 03 — The Best MCP Techniques (TOP 3): Typed stdio Servers → Authenticated Streamable HTTP → Multi-Server Agent Gateway
+﻿# 03 — The Best MCP Techniques (TOP 3): Typed stdio Servers → Authenticated Streamable HTTP → Multi-Server Agent Gateway
 
 *Study note from the Nir Diamant GenAI course pack (interview prep edition).*
 
