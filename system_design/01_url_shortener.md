@@ -43,7 +43,7 @@
 
 ### QPS (Queries Per Second)
 
-```
+```text
 Write QPS (URL creation):
   100M DAU × 1 write/day ÷ 86,400 sec/day ≈ 1,160 writes/sec
   Peak (3× average)                         ≈ 3,500 writes/sec
@@ -56,7 +56,7 @@ Read QPS (URL redirects):
 
 ### Storage Estimation
 
-```
+```text
 Per URL record:
   short_code:   7  bytes
   long_url:     200 bytes
@@ -80,7 +80,7 @@ With replication (3×):
 
 ### Bandwidth Estimation
 
-```
+```text
 Inbound (writes):
   1,160 writes/sec × 300 bytes = ~348 KB/s ≈ 0.35 MB/s
 
@@ -95,7 +95,7 @@ Analytics events:
 
 ### Cache Estimation
 
-```
+```text
 80/20 rule: 20% of URLs generate 80% of traffic
   20% of daily URLs = 20M URLs
   20M × 300 bytes = 6 GB cache needed per day
@@ -114,7 +114,7 @@ Use 3 cache nodes with consistent hashing: ~18 GB total
 
 #### 3.1 Create Short URL
 
-```
+```text
 POST /urls
 Content-Type: application/json
 Authorization: Bearer <token>
@@ -153,7 +153,7 @@ Response 400 Bad Request (invalid URL):
 
 #### 3.2 Redirect (Core Feature)
 
-```
+```text
 GET /{short_code}
 Host: short.ly
 
@@ -185,7 +185,7 @@ Response 410 Gone (expired):
 
 #### 3.3 Get URL Info
 
-```
+```text
 GET /urls/{short_code}
 Authorization: Bearer <token>
 
@@ -205,7 +205,7 @@ Response 200 OK:
 
 #### 3.4 Delete URL
 
-```
+```text
 DELETE /urls/{short_code}
 Authorization: Bearer <token>
 
@@ -222,7 +222,7 @@ Response 403 Forbidden:
 
 #### 3.5 Get Analytics
 
-```
+```text
 GET /urls/{short_code}/analytics?from=2024-01-01&to=2024-01-31&granularity=day
 Authorization: Bearer <token>
 
@@ -255,7 +255,7 @@ Response 200 OK:
 
 ## 4. High-Level Architecture
 
-```
+```text
                               ┌─────────────────────────────────────────────────────┐
                               │                   CLIENTS                           │
                               │   Web Browser / Mobile App / API Consumer           │
@@ -445,7 +445,7 @@ A short code must be:
 
 #### Approach 1: MD5/SHA256 Hash + Base62 Encoding
 
-```
+```text
 Algorithm:
 1. Compute MD5(long_url) → 128-bit hash
 2. Take first 43 bits (7 Base62 chars = 7 × log2(62) ≈ 41.7 bits)
@@ -472,7 +472,7 @@ Cons:
 
 #### Approach 2: Counter-Based + Base62 Encoding ⭐ (Recommended)
 
-```
+```text
 Algorithm:
 1. Maintain a global atomic counter (starts at 1)
 2. Increment counter for each new URL → get unique integer ID
@@ -480,7 +480,7 @@ Algorithm:
 
 Base62 Encoding:
   charset = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-  
+
   def base62_encode(num):
       if num == 0: return charset[0]
       result = []
@@ -517,12 +517,12 @@ Cons:
 
 #### Approach 3: Pre-Generated Code Pool
 
-```
+```text
 Algorithm:
 1. Offline job pre-generates millions of random 7-char Base62 codes
 2. Stores them in a "key pool" table with status: AVAILABLE / USED
-3. Write service atomically claims a code: 
-   UPDATE key_pool SET status='USED' WHERE code=(SELECT code FROM key_pool 
+3. Write service atomically claims a code:
+   UPDATE key_pool SET status='USED' WHERE code=(SELECT code FROM key_pool
    WHERE status='AVAILABLE' LIMIT 1) RETURNING code;
 
 Pros:
@@ -540,7 +540,7 @@ Cons:
 
 ### Collision Handling
 
-```
+```text
 For hash-based approach:
   1. Generate code from hash
   2. Check if code exists in DB (or Bloom filter for fast negative lookup)
@@ -560,7 +560,7 @@ Bloom Filter Optimization:
 
 ### Custom Alias Handling
 
-```
+```text
 1. User requests custom alias "my-brand"
 2. Validate: alphanumeric + hyphens, 3-50 chars, not a reserved word
 3. Attempt INSERT with short_code = "my-brand"
@@ -578,7 +578,7 @@ Reserved words: ["api", "admin", "login", "logout", "health", "metrics", ...]
 
 #### Caching Layer (Redis Cluster)
 
-```
+```text
 Cache Strategy: Cache-Aside (Lazy Loading)
 
 On redirect request:
@@ -614,7 +614,7 @@ Redis Cluster Setup:
 
 #### Read Replicas
 
-```
+```text
 Database Read Replicas:
   - 1 primary (writes only)
   - 3 read replicas (reads only)
@@ -629,7 +629,7 @@ Geographic Distribution:
 
 ### Write Scaling (3,500 QPS)
 
-```
+```text
 Counter Service Scaling:
   - Use range pre-allocation: each Write Service pod claims a range of 1000 IDs
   - Pod uses IDs locally until exhausted, then claims next range
@@ -644,7 +644,7 @@ Write Service Scaling:
 
 ### CDN Usage
 
-```
+```text
 CDN Strategy:
   - Deploy edge nodes in 50+ PoPs globally
   - Cache 301 redirects for popular URLs at edge
@@ -659,7 +659,7 @@ CDN Invalidation: On URL deletion, call CDN purge API
 
 ### Rate Limiting
 
-```
+```text
 Per-user rate limits (enforced at API Gateway):
   Free tier:    10 creates/min,  1,000 redirects/min
   Pro tier:     100 creates/min, 10,000 redirects/min
@@ -685,7 +685,7 @@ Implementation: Token bucket algorithm in Redis
 | **DNS** | Medium | Multiple DNS providers, low TTL |
 | **Single Region** | High | Multi-region active-active or active-passive |
 
-```
+```text
 Multi-Region Architecture:
   Region A (Primary):  US-East-1
   Region B (Secondary): US-West-2
@@ -699,7 +699,7 @@ Multi-Region Architecture:
 
 ### 8.2 Hot URLs (Thundering Herd)
 
-```
+```text
 Problem: A viral URL (e.g., tweeted by a celebrity) gets 1M requests/second.
   - Cache miss storm: all requests hit DB simultaneously on first access
   - Single cache key becomes a hotspot
@@ -730,7 +730,7 @@ Solutions:
 
 ### 8.3 Database Bottleneck
 
-```
+```text
 Problem: Even with caching, cache misses + writes can overwhelm DB.
 
 Solutions:
@@ -762,7 +762,7 @@ Solutions:
 
 ### 8.4 Analytics at Scale
 
-```
+```text
 Problem: Writing 115,700 analytics events/sec to DB is infeasible.
 
 Solution: Event Streaming Pipeline
@@ -793,25 +793,25 @@ Benefits:
 
 ### 9.1 Consistency vs Availability (CAP Theorem)
 
-```
+```text
 For URL Redirects (Read Path):
   Choice: Availability > Consistency
-  
+
   Rationale: It's better to serve a slightly stale URL (eventual consistency)
-  than to return an error. A URL that was deleted 30 seconds ago still 
+  than to return an error. A URL that was deleted 30 seconds ago still
   redirecting is acceptable; a 503 error is not.
-  
-  Implementation: 
+
+  Implementation:
   - Cassandra with consistency level ONE (fastest, eventual consistency)
   - Cache TTL means deleted URLs may still redirect for up to 24 hours
   - Mitigation: On delete, explicitly invalidate cache + CDN
 
 For URL Creation (Write Path):
   Choice: Consistency > Availability
-  
+
   Rationale: Duplicate short codes would be catastrophic (two URLs sharing
   a code). We must ensure uniqueness even at the cost of occasional write failures.
-  
+
   Implementation:
   - Cassandra with consistency level QUORUM for writes
   - Unique constraint enforced at DB level
@@ -820,10 +820,10 @@ For URL Creation (Write Path):
 
 ### 9.2 Custom Aliases
 
-```
+```text
 Trade-offs:
   Pro: Better user experience, branding, memorability
-  Con: 
+  Con:
     - Namespace pollution (reserved words, offensive content)
     - Uneven key distribution (custom keys cluster in certain ranges)
     - Abuse potential (typosquatting: "paypa1" vs "paypal")
@@ -840,12 +840,12 @@ Mitigations:
 
 ### 9.3 Analytics Trade-offs
 
-```
+```text
 Real-time vs Batch Analytics:
   Real-time (Kafka + Flink):
     Pro: Instant click counts, live dashboards
     Con: Complex infrastructure, higher cost, eventual consistency in counts
-  
+
   Batch (nightly Spark jobs):
     Pro: Simple, accurate, cheap
     Con: 24-hour delay in analytics data
@@ -869,7 +869,7 @@ Storage Trade-offs:
 
 ### 9.4 URL Deduplication
 
-```
+```text
 Should two users shortening the same URL get the same short code?
 
 Option A: Deduplication (same code for same URL)
@@ -930,69 +930,69 @@ Recommendation: No deduplication by default
 ### Common Mistakes Candidates Make
 
 #### ❌ Mistake 1: Ignoring the Read:Write Ratio
-```
+```text
 Wrong: Designing write-heavy infrastructure for a read-heavy system.
 Right: Optimize for reads (caching, read replicas, CDN) since reads are 100× writes.
 ```
 
 #### ❌ Mistake 2: Using SQL Without Justification
-```
+```text
 Wrong: "I'll use MySQL because I know it."
-Right: Justify NoSQL for the URL store (simple key-value, massive scale) 
+Right: Justify NoSQL for the URL store (simple key-value, massive scale)
        and SQL for user data (ACID, complex queries).
 ```
 
 #### ❌ Mistake 3: Forgetting Cache Invalidation
-```
+```text
 Wrong: Only discussing cache population, not invalidation.
 Right: Discuss what happens on URL deletion, expiration, and update.
        Mention the cache invalidation problem and your TTL strategy.
 ```
 
 #### ❌ Mistake 4: Not Discussing 301 vs 302
-```
+```text
 Wrong: Just saying "redirect the user."
 Right: Discuss the trade-off: 301 (cached, no analytics) vs 302 (uncached, analytics).
        This shows depth of HTTP knowledge.
 ```
 
 #### ❌ Mistake 5: Ignoring Security
-```
+```text
 Wrong: Not mentioning abuse prevention.
 Right: Discuss rate limiting, URL scanning, custom alias validation,
        and preventing enumeration attacks.
 ```
 
 #### ❌ Mistake 6: Underestimating Storage
-```
+```text
 Wrong: "We just store the URL mapping, it's tiny."
 Right: 100M URLs/day × 300 bytes × 365 × 5 years = 54.75 TB.
        Always do the math and account for replication.
 ```
 
 #### ❌ Mistake 7: Single Region Design
-```
+```text
 Wrong: Designing everything in one data center.
 Right: Discuss multi-region for availability and latency.
        Mention the consistency trade-offs of cross-region replication.
 ```
 
 #### ❌ Mistake 8: Synchronous Analytics
-```
+```text
 Wrong: Writing analytics to DB on every redirect (blocks the hot path).
 Right: Fire-and-forget to Kafka; process asynchronously.
        Redirect latency must not depend on analytics write success.
 ```
 
 #### ❌ Mistake 9: Not Handling Expiration Efficiently
-```
+```text
 Wrong: Checking expiration on every DB read (adds latency + DB load).
 Right: Store expiration in cache; check in application layer.
        Background job for cleanup; return 410 Gone for expired URLs.
 ```
 
 #### ❌ Mistake 10: Forgetting the ID Generator is a SPOF
-```
+```text
 Wrong: "We'll use a single counter in Redis."
 Right: Discuss range pre-allocation, ZooKeeper ensemble, or Snowflake IDs
        to eliminate the counter as a single point of failure.

@@ -191,7 +191,7 @@ git checkout -b recovery <SHA>
 
 OOP demo project implementing a bank system with accounts, customers, and transactions.
 
-```
+```text
 BankApplication/
 ├── account.py      ← Account class with deposit/withdraw
 ├── bank.py         ← Bank class managing accounts
@@ -206,7 +206,7 @@ BankApplication/
 
 LLM agent tutorials using Snowflake Cortex and Redis for memory.
 
-```
+```text
 snowflake_llm/
 ├── agent_memory_tutorial.ipynb          ← Basic agent memory
 ├── agent_memory_tutorial_tool.ipynb     ← Agent with tools
@@ -221,7 +221,7 @@ snowflake_llm/
 
 **Top 3 techniques for each of six topics** from **Nir Diamant's GenAI course** (RAG_Techniques, GenAI_Agents, Prompt_Engineering, Agent_Memory_Techniques, Agents Towards Production). Every topic = a `.md` study note (theory + interview Q&A) **+** a runnable `.ipynb` production-style app that measures all three techniques side by side. One shared `.env` (Snowflake Cortex LLM, like DeepSeek Harness) powers every notebook.
 
-```
+```text
 nirdiamant-course/
 ├── README.md                          ← Index, top-3 table, .env setup, how to study
 ├── .env / .env.example / course_env.py← ONE shared env (Snowflake Cortex) + stdlib helper
@@ -237,7 +237,7 @@ nirdiamant-course/
 
 ## 🗂️ Repository Structure
 
-```
+```text
 junaid-interview-prep/
 │
 ├── README.md                          ← This file

@@ -18,7 +18,7 @@ This is a **complete banking application** built in Python that demonstrates **a
 class Transaction:
     def __init__(self, amount):
         self.__amount = amount  # Private attribute
-    
+
     @property
     def amount(self):
         return self.__amount  # Controlled access via property
@@ -91,7 +91,7 @@ class Customer:
 class Customer:
     def __init__(self):
         self.__accounts = []  # Aggregation - accounts exist independently
-    
+
     def add_account(self, account):
         self.__accounts.append(account)
 ```
@@ -105,11 +105,11 @@ class Customer:
 ```python
 class Account:
     total_accounts = 0  # Class variable
-    
+
     @classmethod
     def get_total_accounts(cls):
         return cls.total_accounts
-    
+
     @staticmethod
     def _generate_id():
         return f"ACC{Account.total_accounts + 1}"
@@ -141,7 +141,7 @@ def balance(self, value):
 ```python
 class Bank:
     _instance = None
-    
+
     def __new__(cls):
         if cls._instance is None:
             cls._instance = super().__new__(cls)
@@ -188,7 +188,7 @@ def __eq__(self, other):
 
 ## 📁 Project Structure
 
-```
+```text
 BankApplication/
 │
 ├── account.py          # Account classes (Abstract base, Savings, Current, FD)
@@ -203,7 +203,7 @@ BankApplication/
 
 ## 🏗️ Class Hierarchy
 
-```
+```text
 ABC (Abstract Base Class)
  └── Account (Abstract)
       ├── SavingsAccount

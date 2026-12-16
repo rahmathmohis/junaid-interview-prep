@@ -30,7 +30,7 @@
 ## 2. Where to Place the Rate Limiter
 
 ### Client-Side
-```
+```text
 [Client App] ──── self-imposed throttle ──── [Server]
 ```
 - **How it works**: The client itself limits how many requests it sends (e.g., SDK-level throttling).
@@ -39,7 +39,7 @@
 - **Use case**: Polite clients, SDK-level backoff, not for enforcement.
 
 ### Server-Side (Application Layer)
-```
+```text
 [Client] ──── [Load Balancer] ──── [App Server with Rate Limiter] ──── [DB]
 ```
 - **How it works**: Rate limiting logic lives inside each application server instance.
@@ -48,7 +48,7 @@
 - **Use case**: Simple single-server deployments or when combined with a shared cache.
 
 ### API Gateway
-```
+```text
 [Client] ──── [API Gateway (rate limiter here)] ──── [Microservices]
 ```
 - **How it works**: A dedicated gateway (Kong, AWS API Gateway, Nginx, Envoy) enforces rate limits before requests reach backend services.
@@ -57,7 +57,7 @@
 - **Use case**: Microservices architectures, public APIs, multi-tenant SaaS platforms.
 
 ### Middleware (Recommended for Most Systems)
-```
+```text
 [Client] ──── [Load Balancer] ──── [Rate Limit Middleware] ──── [App Servers]
                                           │
                                      [Redis Cluster]
@@ -89,7 +89,7 @@
 - If the bucket has tokens → request is **allowed** and a token is consumed.
 - If the bucket is empty → request is **rejected** (HTTP 429).
 
-```
+```text
 Bucket Capacity: 10 tokens
 Refill Rate: 2 tokens/second
 
@@ -150,7 +150,7 @@ end
 - If the queue is full → new requests are **dropped**.
 - Implemented as a FIFO queue with a fixed-rate processor.
 
-```
+```text
 Incoming:  ████████████  (bursty)
 Queue:     [req1][req2][req3][req4]  ← max size 4
 Outgoing:  ■ ■ ■ ■  (steady rate, 1 req/sec)
@@ -183,19 +183,19 @@ def leaky_bucket_allow(r: redis.Redis, key: str, capacity: int, leak_rate: float
     """
     pipe = r.pipeline()
     now = time.time()
-    
+
     # Get current queue size and last leak time
     pipe.hgetall(key)
     result = pipe.execute()[0]
-    
+
     queue_size = float(result.get(b'queue_size', 0))
     last_leak = float(result.get(b'last_leak', now))
-    
+
     # Calculate how much has leaked since last check
     elapsed = now - last_leak
     leaked = elapsed * leak_rate
     queue_size = max(0, queue_size - leaked)
-    
+
     if queue_size < capacity:
         queue_size += 1
         r.hset(key, mapping={'queue_size': queue_size, 'last_leak': now})
@@ -216,7 +216,7 @@ def leaky_bucket_allow(r: redis.Redis, key: str, capacity: int, leak_rate: float
 - Counter increments on each request; if counter > limit → reject.
 - Counter resets at the start of each new window.
 
-```
+```text
 Window: [0s ──────────── 60s] [60s ──────────── 120s]
 Limit:  100 requests/window
 
@@ -234,7 +234,7 @@ t=60s:  counter=1    ← window resets!
 #### Cons
 - **Boundary burst problem**: A client can send 100 requests at t=59s and 100 more at t=61s — 200 requests in 2 seconds, double the intended limit.
 
-```
+```text
 Window 1: [──────────────|100 reqs at t=59s]
 Window 2: [100 reqs at t=61s|──────────────]
                          ↑ 200 requests in 2 seconds!
@@ -254,17 +254,17 @@ def fixed_window_allow(r: redis.Redis, user_id: str, limit: int, window_seconds:
     # Key includes the current window timestamp
     window_start = int(time.time() // window_seconds) * window_seconds
     key = f"rate_limit:{user_id}:{window_start}"
-    
+
     pipe = r.pipeline()
     pipe.incr(key)
     pipe.expire(key, window_seconds)
     results = pipe.execute()
-    
+
     current_count = results[0]
     return current_count <= limit
 ```
 
-```
+```text
 Redis Key: "rate_limit:user123:1700000000"
 Redis Value: 47 (current count)
 TTL: 60 seconds
@@ -282,7 +282,7 @@ TTL: 60 seconds
   3. If count < limit → allow and add current timestamp.
   4. Else → reject.
 
-```
+```text
 Window: 60 seconds, Limit: 5 requests
 
 Timestamps log: [t=10, t=20, t=35, t=50, t=55]
@@ -332,7 +332,7 @@ else
 end
 ```
 
-```
+```text
 Redis Key: "rate_limit:user123"
 Redis Type: Sorted Set (ZSET)
 Members: {timestamp: score}  e.g., {1700000010000: 1700000010000}
@@ -346,14 +346,14 @@ Members: {timestamp: score}  e.g., {1700000010000: 1700000010000}
 - Combines Fixed Window Counter's efficiency with Sliding Window's accuracy.
 - Uses **two consecutive fixed windows** and calculates a weighted count:
 
-```
+```text
 current_count = prev_window_count × (overlap_ratio) + current_window_count
 
 overlap_ratio = (window_size - time_elapsed_in_current_window) / window_size
 ```
 
 **Example:**
-```
+```text
 Window size: 60s, Limit: 100 requests
 Previous window (0-60s): 80 requests
 Current window (60-120s): 30 requests
@@ -504,7 +504,7 @@ RATE_LIMIT_RULES = [
 
 ### Single Server Rate Limiter
 
-```
+```text
 ┌─────────────────────────────────────────────────────────┐
 │                    Single Server                         │
 │                                                         │
@@ -518,7 +518,7 @@ RATE_LIMIT_RULES = [
 
 ### Distributed Rate Limiter (Production Architecture)
 
-```
+```text
                          ┌──────────────────────────────────────────────────┐
                          │              Client Requests                      │
                          └──────────────────┬───────────────────────────────┘
@@ -554,7 +554,7 @@ RATE_LIMIT_RULES = [
 
 ### Request Flow
 
-```
+```text
 Client Request
      │
      ▼
@@ -577,7 +577,7 @@ Rate Limiter Middleware
 
 **Problem**: Two servers read the same counter simultaneously, both see count=99 (limit=100), both allow the request, and both increment to 100 — resulting in 101 requests being allowed.
 
-```
+```text
 Server A: READ counter=99 → 99 < 100 → ALLOW
 Server B: READ counter=99 → 99 < 100 → ALLOW  ← race condition!
 Server A: WRITE counter=100
@@ -627,7 +627,7 @@ def check_rate_limit_with_watch(r, key, limit, window):
 **Problem**: In a distributed system with multiple Redis nodes, how do you ensure consistent counts?
 
 **Approach 1: Centralized Redis (Single Master)**
-```
+```text
 [Server 1] ──┐
 [Server 2] ──┼──► [Redis Master] ──► [Redis Replica]
 [Server 3] ──┘
@@ -635,7 +635,7 @@ def check_rate_limit_with_watch(r, key, limit, window):
 - Simple but Redis master is a bottleneck and SPOF.
 
 **Approach 2: Redis Cluster (Sharding)**
-```
+```text
 user_id → hash slot → specific Redis shard
 ```
 - Each user's data lives on one shard → no cross-shard coordination needed.
@@ -717,13 +717,13 @@ def is_allowed(user_id: str, limit: int = 100, window: int = 60) -> dict:
     now = int(time.time())
     window_start = (now // window) * window
     prev_window_start = window_start - window
-    
+
     curr_key = f"rl:{user_id}:{window_start}"
     prev_key = f"rl:{user_id}:{prev_window_start}"
-    
+
     result = r.evalsha(script_sha, 2, prev_key, curr_key,
                        limit, window, now, window_start)
-    
+
     return {
         "allowed": bool(result[0]),
         "remaining": result[1],
@@ -738,7 +738,7 @@ def is_allowed(user_id: str, limit: int = 100, window: int = 60) -> dict:
 ### Redis Data Structures by Algorithm
 
 #### Token Bucket
-```
+```text
 Key:   "tb:{user_id}"
 Type:  Hash
 Fields:
@@ -752,7 +752,7 @@ EXPIRE tb:user123 65
 ```
 
 #### Leaky Bucket
-```
+```text
 Key:   "lb:{user_id}"
 Type:  Hash
 Fields:
@@ -762,7 +762,7 @@ TTL:   ceil(capacity / leak_rate) + buffer seconds
 ```
 
 #### Fixed Window Counter
-```
+```text
 Key:   "fw:{user_id}:{window_timestamp}"
 Type:  String (integer)
 Value: request count
@@ -774,7 +774,7 @@ EXPIRE fw:user123:1700000000 60
 ```
 
 #### Sliding Window Log
-```
+```text
 Key:   "swl:{user_id}"
 Type:  Sorted Set (ZSET)
 Score: request timestamp (ms)
@@ -789,7 +789,7 @@ ZCARD swl:user123
 ```
 
 #### Sliding Window Counter (Hybrid)
-```
+```text
 Key:   "swc:{user_id}:{window_start_timestamp}"
 Type:  String (integer)
 Value: request count for that window
@@ -808,22 +808,22 @@ class TTLStrategy:
     TTL must be long enough to cover the window but short enough
     to prevent memory bloat.
     """
-    
+
     @staticmethod
     def token_bucket_ttl(capacity: int, refill_rate: float) -> int:
         # Time to fully refill an empty bucket + 10% buffer
         return int(capacity / refill_rate * 1.1) + 1
-    
+
     @staticmethod
     def fixed_window_ttl(window_seconds: int) -> int:
         # Exactly the window size; key auto-expires at window end
         return window_seconds
-    
+
     @staticmethod
     def sliding_window_log_ttl(window_ms: int) -> int:
         # Window size in seconds + small buffer
         return int(window_ms / 1000) + 1
-    
+
     @staticmethod
     def sliding_window_counter_ttl(window_seconds: int) -> int:
         # Keep 2 windows: current + previous
@@ -832,7 +832,7 @@ class TTLStrategy:
 
 ### Memory Estimation
 
-```
+```text
 Sliding Window Counter:
   - Per user: 2 keys × ~50 bytes = ~100 bytes
   - 10M users: 10M × 100 bytes = ~1 GB
@@ -853,7 +853,7 @@ Token Bucket:
 ### Redis Cluster
 
 **Architecture**:
-```
+```text
                     ┌─────────────────────────────────────┐
                     │         Redis Cluster                │
                     │                                     │
@@ -895,7 +895,7 @@ maxmemory-policy allkeys-lru      # evict LRU keys when memory full
 ```
 
 **Replication for HA**:
-```
+```text
 Each shard: 1 master + 2 replicas (across availability zones)
 Write to master → async replication to replicas
 On master failure → replica promoted automatically (Sentinel or Cluster)
@@ -906,7 +906,7 @@ On master failure → replica promoted automatically (Sentinel or Cluster)
 **Problem**: Without shared state, each server has its own counter.
 
 **Sticky Sessions Solution**:
-```
+```text
 [Load Balancer with consistent hashing]
   user_id → hash → always routes to Server N
   Server N maintains local counter for that user
@@ -927,26 +927,26 @@ import time
 
 class RateLimitRuleCache:
     """Cache rate limit rules locally to avoid DB lookups on every request."""
-    
+
     def __init__(self, redis_client, ttl=60):
         self.redis = redis_client
         self.local_cache = {}
         self.ttl = ttl
-    
+
     def get_rule(self, user_id: str) -> dict:
         # Check local in-process cache first (fastest)
         if user_id in self.local_cache:
             rule, expiry = self.local_cache[user_id]
             if time.time() < expiry:
                 return rule
-        
+
         # Fall back to Redis (shared cache)
         rule_json = self.redis.get(f"rule:{user_id}")
         if rule_json:
             rule = json.loads(rule_json)
             self.local_cache[user_id] = (rule, time.time() + self.ttl)
             return rule
-        
+
         # Fall back to database (slowest)
         rule = self.fetch_from_db(user_id)
         self.redis.setex(f"rule:{user_id}", self.ttl, json.dumps(rule))
@@ -955,7 +955,7 @@ class RateLimitRuleCache:
 
 ### Horizontal Scaling Numbers
 
-```
+```text
 Target: 1M requests/second
 
 Redis throughput: ~100K ops/second per node
@@ -988,7 +988,7 @@ App servers: 1M req/s ÷ 10K req/s per server = 100 app servers
 ### 9.2 Hard vs Soft Rate Limiting
 
 **Hard Rate Limiting**:
-```
+```text
 Limit: 100 req/min
 At request 101: REJECT immediately with 429
 ```
@@ -996,7 +996,7 @@ At request 101: REJECT immediately with 429
 - Use for: security-sensitive endpoints, billing-based limits, abuse prevention.
 
 **Soft Rate Limiting**:
-```
+```text
 Limit: 100 req/min
 At request 101-110: ALLOW but add warning header
 At request 111+: REJECT with 429
@@ -1044,23 +1044,23 @@ def check_rate_limit(user_id):
 def get_rate_limit_keys(request) -> list[str]:
     """Apply multiple rate limits simultaneously."""
     keys = []
-    
+
     # Global limit (protect entire system)
     keys.append(("global", 1_000_000, 60))
-    
+
     # Per-IP limit (prevent IP-based abuse)
     keys.append((f"ip:{request.ip}", 500, 60))
-    
+
     # Per-user limit (if authenticated)
     if request.user_id:
         tier = get_user_tier(request.user_id)
         limit = {"free": 100, "pro": 10000, "enterprise": 100000}[tier]
         keys.append((f"user:{request.user_id}", limit, 3600))
-    
+
     # Per-endpoint limit (protect expensive operations)
     if request.path in EXPENSIVE_ENDPOINTS:
         keys.append((f"endpoint:{request.path}:{request.user_id}", 10, 60))
-    
+
     return keys
 
 def is_allowed(request) -> bool:
@@ -1135,7 +1135,7 @@ def check_batch_rate_limit(user_id, batch_size, limit, window):
 # Good: emit metrics on rate limit decisions
 def check_rate_limit(user_id, endpoint):
     result = redis_check(user_id, endpoint)
-    
+
     metrics.increment('rate_limit.checked', tags=[f'endpoint:{endpoint}'])
     if not result.allowed:
         metrics.increment('rate_limit.rejected', tags=[
@@ -1144,7 +1144,7 @@ def check_rate_limit(user_id, endpoint):
             f'reason:limit_exceeded'
         ])
         logger.warning(f"Rate limit exceeded: user={user_id} endpoint={endpoint}")
-    
+
     return result
 ```
 
@@ -1156,13 +1156,13 @@ def check_rate_limit(user_id, endpoint):
 def test_rate_limit_enforcement():
     client = APIClient(user_id="test_user")
     limit = 10
-    
+
     # Send exactly `limit` requests — all should succeed
     for i in range(limit):
         response = client.get("/api/resource")
         assert response.status_code == 200
         assert int(response.headers['X-RateLimit-Remaining']) == limit - i - 1
-    
+
     # Next request should be rejected
     response = client.get("/api/resource")
     assert response.status_code == 429

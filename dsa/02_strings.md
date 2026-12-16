@@ -159,7 +159,7 @@ def kmp_search(text, pattern):
                 lps[i] = 0
                 i += 1
         return lps
-    
+
     n, m = len(text), len(pattern)
     lps = build_lps(pattern)
     results = []

@@ -53,9 +53,9 @@ WITH RECURSIVE org_chart AS (
     SELECT id, name, manager_id, 0 AS level
     FROM employees
     WHERE manager_id IS NULL  -- Root (CEO)
-    
+
     UNION ALL
-    
+
     SELECT e.id, e.name, e.manager_id, oc.level + 1
     FROM employees e
     JOIN org_chart oc ON e.manager_id = oc.id
@@ -118,7 +118,7 @@ CROSS JOIN sizes b;
 
 ### B-Tree Index (Default)
 
-```
+```text
 B-Tree structure for index on salary:
                 [50]
                /    \
@@ -327,7 +327,7 @@ db.orders.aggregate([
 
 ### Read Replicas
 
-```
+```text
 Primary (writes) ──→ Replica 1 (reads)
                  ──→ Replica 2 (reads)
                  ──→ Replica 3 (reads)
@@ -339,7 +339,7 @@ Primary (writes) ──→ Replica 1 (reads)
 
 ### Sharding (Horizontal Partitioning)
 
-```
+```text
 Shard 1: user_id 0-999,999
 Shard 2: user_id 1,000,000-1,999,999
 Shard 3: user_id 2,000,000-2,999,999

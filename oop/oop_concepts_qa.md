@@ -79,7 +79,7 @@ from abc import ABC, abstractmethod
 class BankAccount:
     def __init__(self, balance):
         self.__balance = balance  # Private
-  
+
     def get_balance(self):
         return self.__balance
 
@@ -146,7 +146,7 @@ class Student:
     def __init__(self, name, roll_no):
         self.name = name
         self.roll_no = roll_no
-  
+
     def display(self):
         print(f"Student: {self.name}, Roll: {self.roll_no}")
 
@@ -195,7 +195,7 @@ class Database(ABC):
     @abstractmethod
     def connect(self):
         pass
-  
+
     @abstractmethod
     def execute_query(self, query):
         pass
@@ -203,14 +203,14 @@ class Database(ABC):
 class MySQL(Database):
     def connect(self):
         print("Connected to MySQL")
-  
+
     def execute_query(self, query):
         print(f"Executing MySQL query: {query}")
 
 class MongoDB(Database):
     def connect(self):
         print("Connected to MongoDB")
-  
+
     def execute_query(self, query):
         print(f"Executing MongoDB query: {query}")
 
@@ -255,11 +255,11 @@ Encapsulation protects data from accidental modification and makes code more mai
 class BankAccount:
     def __init__(self, balance):
         self.__balance = balance  # Private attribute
-  
+
     def deposit(self, amount):
         if amount > 0:
             self.__balance += amount
-  
+
     def get_balance(self):
         return self.__balance
 
@@ -306,7 +306,7 @@ Instead of duplicating code, we can extend existing classes and add specialized 
 class Vehicle:
     def __init__(self, brand):
         self.brand = brand
-  
+
     def start(self):
         print(f"{self.brand} vehicle started")
 
@@ -314,7 +314,7 @@ class Car(Vehicle):
     def __init__(self, brand, model):
         super().__init__(brand)
         self.model = model
-  
+
     def drive(self):
         print(f"Driving {self.brand} {self.model}")
 
@@ -550,13 +550,13 @@ class Book:
     def __init__(self, title, pages):
         self.title = title
         self.pages = pages
-  
+
     def __str__(self):
         return f"Book: {self.title}"
-  
+
     def __len__(self):
         return self.pages
-  
+
     def __add__(self, other):
         return self.pages + other.pages
 
@@ -605,7 +605,7 @@ class Person:
         print(f"Creating instance with __new__")
         instance = super().__new__(cls)
         return instance
-  
+
     def __init__(self, name):
         print(f"Initializing instance with __init__")
         self.name = name
@@ -618,7 +618,7 @@ p = Person("Alice")
 # Singleton pattern using __new__
 class Singleton:
     _instance = None
-  
+
     def __new__(cls):
         if cls._instance is None:
             cls._instance = super().__new__(cls)
@@ -664,7 +664,7 @@ Understanding this prevents bugs where you accidentally share data across instan
 ```python
 class Employee:
     company = "TechCorp"  # Class variable
-  
+
     def __init__(self, name, salary):
         self.name = name      # Instance variable
         self.salary = salary  # Instance variable
@@ -718,17 +718,17 @@ Choosing the right method type makes code clearer and more maintainable, showing
 ```python
 class MathOperations:
     pi = 3.14159
-  
+
     def __init__(self, number):
         self.number = number
-  
+
     def square(self):  # Instance method
         return self.number ** 2
-  
+
     @classmethod
     def get_pi(cls):  # Class method
         return cls.pi
-  
+
     @staticmethod
     def add(x, y):  # Static method
         return x + y
@@ -780,14 +780,14 @@ class Rectangle(Shape):
     def __init__(self, length, width):
         self.length = length
         self.width = width
-  
+
     def area(self):  # Overriding parent method
         return self.length * self.width
 
 class Circle(Shape):
     def __init__(self, radius):
         self.radius = radius
-  
+
     def area(self):  # Overriding parent method
         return 3.14 * self.radius ** 2
 
@@ -840,7 +840,7 @@ class Car(Vehicle):
         super().__init__(brand)  # Call parent constructor
         self.model = model
         print(f"Car init: {model}")
-  
+
     def display(self):
         super().display() if hasattr(Vehicle, 'display') else None
         print(f"Car: {self.brand} {self.model}")
@@ -896,14 +896,14 @@ Duck typing makes Python flexible and enables polymorphism without explicit inhe
 class Duck:
     def swim(self):
         print("Duck swimming")
-  
+
     def fly(self):
         print("Duck flying")
 
 class Airplane:
     def swim(self):
         print("Airplane on water")
-  
+
     def fly(self):
         print("Airplane flying")
 
@@ -957,10 +957,10 @@ class BankAccount:
         self.account_no = account_no       # Public
         self._interest_rate = 0.03         # Protected (convention)
         self.__balance = balance           # Private (name mangled)
-  
+
     def get_balance(self):
         return self.__balance
-  
+
     def _calculate_interest(self):         # Protected method
         return self.__balance * self._interest_rate
 
@@ -1008,7 +1008,7 @@ Name mangling prevents accidental overriding in subclasses and signals that an a
 class Parent:
     def __init__(self):
         self.__private = "Parent's private"
-  
+
     def show(self):
         print(self.__private)
 
@@ -1016,7 +1016,7 @@ class Child(Parent):
     def __init__(self):
         super().__init__()
         self.__private = "Child's private"  # Doesn't override parent's
-  
+
     def show_both(self):
         self.show()  # Parent's private
         print(self.__private)  # Child's private
@@ -1086,7 +1086,7 @@ class Car:  # Car HAS-A Engine
     def __init__(self):
         self.engine = Engine()  # Composition
         self.wheels = 4
-  
+
     def start(self):
         self.engine.start()
         print("Car moving")
@@ -1132,19 +1132,19 @@ class Vector:
     def __init__(self, x, y):
         self.x = x
         self.y = y
-  
+
     def __add__(self, other):  # Overload + operator
         return Vector(self.x + other.x, self.y + other.y)
-  
+
     def __sub__(self, other):  # Overload - operator
         return Vector(self.x - other.x, self.y - other.y)
-  
+
     def __mul__(self, scalar):  # Overload * operator
         return Vector(self.x * scalar, self.y * scalar)
-  
+
     def __eq__(self, other):  # Overload == operator
         return self.x == other.x and self.y == other.y
-  
+
     def __str__(self):
         return f"Vector({self.x}, {self.y})"
 
@@ -1193,11 +1193,11 @@ class Product:
     def __init__(self, name, price):
         self.name = name
         self.price = price
-  
+
     def __str__(self):
         # User-friendly representation
         return f"{self.name} - ${self.price}"
-  
+
     def __repr__(self):
         # Developer-friendly, recreatable representation
         return f"Product('{self.name}', {self.price})"
@@ -1310,7 +1310,7 @@ class Engine:
 class Car:
     def __init__(self):
         self.engine = Engine()  # Car HAS-A Engine
-  
+
     def start(self):
         self.engine.start()
         print("Car is ready to drive")
@@ -1358,17 +1358,17 @@ Properties provide encapsulation with clean syntax - you can add validation or c
 class Temperature:
     def __init__(self, celsius):
         self._celsius = celsius
-  
+
     @property
     def celsius(self):
         return self._celsius
-  
+
     @celsius.setter
     def celsius(self, value):
         if value < -273.15:
             raise ValueError("Temperature below absolute zero!")
         self._celsius = value
-  
+
     @property
     def fahrenheit(self):
         return (self._celsius * 9/5) + 32
@@ -1416,19 +1416,19 @@ Getters and setters maintain encapsulation, allow adding validation logic, and e
 class Person:
     def __init__(self, age):
         self._age = age
-  
+
     @property
     def age(self):  # Getter
         print("Getting age")
         return self._age
-  
+
     @age.setter
     def age(self, value):  # Setter
         print("Setting age")
         if value < 0 or value > 150:
             raise ValueError("Invalid age")
         self._age = value
-  
+
     @age.deleter
     def age(self):  # Deleter
         print("Deleting age")
@@ -1479,11 +1479,11 @@ from abc import ABC, abstractmethod
 class Animal(ABC):
     def __init__(self, name):
         self.name = name
-  
+
     @abstractmethod
     def sound(self):  # Abstract method - must be implemented
         pass
-  
+
     def sleep(self):  # Concrete method - optional to override
         print(f"{self.name} is sleeping")
 
@@ -1492,7 +1492,7 @@ class Flyable(ABC):
     @abstractmethod
     def fly(self):
         pass
-  
+
     @abstractmethod
     def land(self):
         pass
@@ -1543,12 +1543,12 @@ Singleton ensures controlled access to shared resources, prevents multiple insta
 # Method 1: Using __new__
 class Singleton:
     _instance = None
-  
+
     def __new__(cls, *args, **kwargs):
         if cls._instance is None:
             cls._instance = super().__new__(cls)
         return cls._instance
-  
+
     def __init__(self, value):
         self.value = value
 
@@ -1696,7 +1696,7 @@ class Car:
     def __init__(self, brand, hp):
         self.brand = brand
         self.engine = Engine(hp)  # Car creates and owns Engine
-  
+
     def __del__(self):
         print(f"{self.brand} destroyed with its engine")
 
@@ -1712,7 +1712,7 @@ class Department:
     def __init__(self, name):
         self.name = name
         self.students = []
-  
+
     def add_student(self, student):
         self.students.append(student)
 
@@ -1854,10 +1854,10 @@ print(animal.speak())  # Woof
 class Subject:
     def __init__(self):
         self._observers = []
-  
+
     def attach(self, observer):
         self._observers.append(observer)
-  
+
     def notify(self, message):
         for observer in self._observers:
             observer.update(message)
@@ -1865,7 +1865,7 @@ class Subject:
 class Observer:
     def __init__(self, name):
         self.name = name
-  
+
     def update(self, message):
         print(f"{self.name} received: {message}")
 
@@ -2066,11 +2066,11 @@ ClassName.mro()
 class Example:
     def __init__(self, value):
         self._value = value
-  
+
     @property
     def value(self):
         return self._value
-  
+
     @value.setter
     def value(self, val):
         if val < 0:
@@ -2083,7 +2083,7 @@ class Example:
 ```python
 class Singleton:
     _instance = None
-  
+
     def __new__(cls):
         if cls._instance is None:
             cls._instance = super().__new__(cls)
@@ -2134,10 +2134,10 @@ class FileManager:
         self.filename = filename
         self.file = open(filename, 'w')
         print(f"File {filename} opened")
-  
+
     def write_data(self, data):
         self.file.write(data)
-  
+
     def __del__(self):
         self.file.close()
         print(f"File {self.filename} closed - Destructor called")
@@ -2152,11 +2152,11 @@ del fm  # Explicitly call destructor
 class BetterFileManager:
     def __init__(self, filename):
         self.filename = filename
-  
+
     def __enter__(self):
         self.file = open(self.filename, 'w')
         return self
-  
+
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.file.close()
 
@@ -2185,13 +2185,13 @@ class BadFileUtility:
     def read_file(self, filename):
         with open(filename, 'r') as f:
             return f.read()
-  
+
     def write_to_database(self, data):
         print(f"Writing {data} to database")
-  
+
     def send_email(self, recipient):
         print(f"Email sent to {recipient}")
-  
+
     def calculate_tax(self, amount):
         return amount * 0.15
 
@@ -2199,11 +2199,11 @@ class BadFileUtility:
 class FileReader:
     def __init__(self, filename):
         self.filename = filename
-  
+
     def read(self):
         with open(self.filename, 'r') as f:
             return f.read()
-  
+
     def read_lines(self):
         with open(self.filename, 'r') as f:
             return f.readlines()
@@ -2211,7 +2211,7 @@ class FileReader:
 class DatabaseWriter:
     def __init__(self, connection):
         self.connection = connection
-  
+
     def write(self, data):
         print(f"Writing {data} to database")
 
@@ -2244,7 +2244,7 @@ class TightEmailService:
 class TightNotifier:
     def __init__(self):
         self.service = TightEmailService()  # Hard-coded!
-  
+
     def notify(self, user, msg):
         self.service.send(user, msg)
 
@@ -2269,7 +2269,7 @@ class SMSService(NotificationService):
 class LooseNotifier:
     def __init__(self, service: NotificationService):
         self.service = service  # Injected dependency
-  
+
     def notify(self, user, msg):
         self.service.send(user, msg)
 
@@ -2323,13 +2323,13 @@ class Employee:
         self.name = name
         self.base_salary = base_salary
         self.bonus = bonus
-  
+
     def calculate_gross(self):
         return self.base_salary + self.bonus
-  
+
     def calculate_tax(self, tax_rate):
         return self.calculate_gross() * tax_rate
-  
+
     def calculate_net_salary(self, tax_rate):
         gross = self.calculate_gross()
         tax = self.calculate_tax(tax_rate)
@@ -2362,7 +2362,7 @@ import copy
 class Student:
     # Class variable
     school = "Dayanand Sagar Engineering"
-  
+
     # Default Constructor
     def __init__(self):
         self.name = "Unknown"
@@ -2386,7 +2386,7 @@ class Person:
         else:
             self.name = name
             self.age = age
-  
+
     def display(self):
         print(f"Name: {self.name}, Age: {self.age}")
 

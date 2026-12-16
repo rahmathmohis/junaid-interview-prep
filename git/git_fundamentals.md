@@ -33,7 +33,7 @@ Git stores everything as **objects** in `.git/objects/`. Every object is identif
 | **commit** | Snapshot pointer (tree + parent + author + message) |
 | **tag** | Named reference to a commit |
 
-```
+```text
 Commit Object
 ├── tree SHA → Tree Object
 │   ├── blob SHA → file1.txt content
@@ -48,7 +48,7 @@ Commit Object
 
 ### The Three Areas
 
-```
+```text
 Working Directory  →  Staging Area (Index)  →  Repository (.git)
      (edit)              (git add)               (git commit)
 ```
@@ -115,7 +115,7 @@ git checkout -b feature origin/feature  # Track remote branch
 
 #### Git Flow
 
-```
+```text
 main          ──●──────────────────────────●── (production)
                  \                        /
 develop       ────●──●──●──●──●──●──●──●── (integration)
@@ -129,7 +129,7 @@ hotfix                          ●──● (emergency fix)
 
 #### Trunk-Based Development (preferred at FAANG)
 
-```
+```text
 main          ──●──●──●──●──●──●──●── (always deployable)
                   \  /  \  /
 feature flags      ●      ●  (short-lived, < 1 day)
@@ -158,7 +158,7 @@ git merge --abort
 
 ### Fast-Forward vs Three-Way
 
-```
+```text
 Fast-Forward (no merge commit):
 main:    A──B
 feature:      C──D
@@ -197,7 +197,7 @@ git config --global merge.tool vimdiff
 
 Rebase **replays** your commits on top of another branch, creating new commits with new SHAs. It produces a **linear history**.
 
-```
+```text
 Before rebase:
 main:    A──B──C
 feature:    D──E
@@ -371,7 +371,7 @@ Hooks are scripts that run automatically at specific Git events.
 
 ### Hook Locations
 
-```
+```text
 .git/hooks/
 ├── pre-commit          # Before commit is created
 ├── prepare-commit-msg  # Before commit message editor opens

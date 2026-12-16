@@ -22,7 +22,7 @@ Networking knowledge is essential for backend SDE interviews. You need to unders
 
 ## 1. OSI Model
 
-```
+```text
 Layer 7 — Application   HTTP, HTTPS, FTP, SMTP, DNS, WebSocket
 Layer 6 — Presentation  SSL/TLS, encoding, compression
 Layer 5 — Session       Session management, authentication
@@ -36,7 +36,7 @@ Layer 1 — Physical      Cables, fiber, radio waves
 
 ### TCP/IP Model (Practical)
 
-```
+```text
 Application Layer    (OSI 5-7) — HTTP, DNS, SMTP
 Transport Layer      (OSI 4)   — TCP, UDP
 Internet Layer       (OSI 3)   — IP, ICMP
@@ -60,7 +60,7 @@ Network Access Layer (OSI 1-2) — Ethernet, WiFi
 
 ### TCP 3-Way Handshake
 
-```
+```text
 Client                    Server
   |  ── SYN (seq=x) ──→   |   Client: "I want to connect"
   |  ←── SYN-ACK ──────   |   Server: "OK, I'm ready"
@@ -70,7 +70,7 @@ Client                    Server
 
 ### TCP 4-Way Termination
 
-```
+```text
 Client                    Server
   |  ── FIN ──────────→   |   Client: "I'm done sending"
   |  ←── ACK ──────────   |   Server: "Got it"
@@ -117,7 +117,7 @@ Client                    Server
 
 ### HTTPS / TLS Handshake
 
-```
+```text
 Client                              Server
   |  ── ClientHello ──────────────→ |  (TLS version, cipher suites)
   |  ←── ServerHello + Certificate  |  (chosen cipher, public key cert)
@@ -134,7 +134,7 @@ Client                              Server
 
 ### DNS Resolution Process
 
-```
+```text
 Browser → OS Cache → /etc/hosts → Local DNS Resolver (ISP)
        → Root Name Server (.) → TLD Name Server (.com)
        → Authoritative Name Server (google.com) → IP Address
@@ -193,7 +193,7 @@ WebSocket provides **full-duplex** communication over a single TCP connection.
 
 ### Handshake
 
-```
+```text
 Client → Server:
 GET /chat HTTP/1.1
 Upgrade: websocket
@@ -235,7 +235,7 @@ Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
 
 ### REST Best Practices
 
-```
+```text
 # Resource naming
 GET    /users              # List users
 GET    /users/{id}         # Get user
@@ -264,7 +264,7 @@ A **Content Delivery Network** is a geographically distributed network of server
 
 ### How CDN Works
 
-```
+```text
 User (Tokyo) → CDN Edge (Tokyo) → Cache Hit? → Serve content
                                 → Cache Miss? → Origin Server → Cache → Serve
 ```
@@ -278,7 +278,7 @@ User (Tokyo) → CDN Edge (Tokyo) → Cache Hit? → Serve content
 
 ### Cache-Control Headers
 
-```
+```text
 Cache-Control: max-age=3600          # Cache for 1 hour
 Cache-Control: no-cache              # Revalidate before serving
 Cache-Control: no-store              # Never cache

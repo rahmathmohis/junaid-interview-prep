@@ -99,7 +99,7 @@ def bfs(graph, start):
     visited = set([start])
     queue = deque([start])
     order = []
-    
+
     while queue:
         node = queue.popleft()
         order.append(node)
@@ -161,7 +161,7 @@ def dfs_recursive(graph, node, visited=None):
 def has_cycle_undirected(graph):
     """Detect cycle in undirected graph using DFS."""
     visited = set()
-    
+
     def dfs(node, parent):
         visited.add(node)
         for neighbor in graph[node]:
@@ -171,7 +171,7 @@ def has_cycle_undirected(graph):
             elif neighbor != parent:  # Back edge (not to parent)
                 return True
         return False
-    
+
     for node in graph:
         if node not in visited:
             if dfs(node, -1):
@@ -182,7 +182,7 @@ def has_cycle_directed(graph):
     """Detect cycle in directed graph using DFS with color marking."""
     WHITE, GRAY, BLACK = 0, 1, 2
     color = {node: WHITE for node in graph}
-    
+
     def dfs(node):
         color[node] = GRAY  # In current DFS path
         for neighbor in graph[node]:
@@ -192,7 +192,7 @@ def has_cycle_directed(graph):
                 return True
         color[node] = BLACK  # Fully processed
         return False
-    
+
     return any(dfs(node) for node in graph if color[node] == WHITE)
 ```
 
@@ -203,25 +203,25 @@ def topological_sort_dfs(graph):
     """DFS-based topological sort. O(V+E) time."""
     visited = set()
     stack = []
-    
+
     def dfs(node):
         visited.add(node)
         for neighbor in graph.get(node, []):
             if neighbor not in visited:
                 dfs(neighbor)
         stack.append(node)  # Add after processing all neighbors
-    
+
     for node in graph:
         if node not in visited:
             dfs(node)
-    
+
     return stack[::-1]  # Reverse for topological order
 
 def topological_sort_kahn(graph, in_degree):
     """Kahn's algorithm (BFS-based). Also detects cycles."""
     queue = deque([node for node in graph if in_degree[node] == 0])
     order = []
-    
+
     while queue:
         node = queue.popleft()
         order.append(node)
@@ -229,7 +229,7 @@ def topological_sort_kahn(graph, in_degree):
             in_degree[neighbor] -= 1
             if in_degree[neighbor] == 0:
                 queue.append(neighbor)
-    
+
     if len(order) != len(graph):
         return []  # Cycle detected
     return order
@@ -249,7 +249,7 @@ def dijkstra(graph, start):
     dist = {node: float('inf') for node in graph}
     dist[start] = 0
     heap = [(0, start)]  # (distance, node)
-    
+
     while heap:
         d, node = heapq.heappop(heap)
         if d > dist[node]:
@@ -259,7 +259,7 @@ def dijkstra(graph, start):
             if new_dist < dist[neighbor]:
                 dist[neighbor] = new_dist
                 heapq.heappush(heap, (new_dist, neighbor))
-    
+
     return dist
 
 # Test
@@ -285,12 +285,12 @@ class UnionFind:
         self.parent = list(range(n))
         self.rank = [0] * n
         self.components = n
-    
+
     def find(self, x):
         if self.parent[x] != x:
             self.parent[x] = self.find(self.parent[x])  # Path compression
         return self.parent[x]
-    
+
     def union(self, x, y):
         px, py = self.find(x), self.find(y)
         if px == py:
@@ -302,7 +302,7 @@ class UnionFind:
             self.rank[px] += 1
         self.components -= 1
         return True
-    
+
     def connected(self, x, y):
         return self.find(x) == self.find(y)
 ```
@@ -320,13 +320,13 @@ def num_islands(grid):
         return 0
     rows, cols = len(grid), len(grid[0])
     count = 0
-    
+
     def dfs(r, c):
         if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] != '1':
             return
         grid[r][c] = '0'  # Mark visited
         dfs(r+1, c); dfs(r-1, c); dfs(r, c+1); dfs(r, c-1)
-    
+
     for r in range(rows):
         for c in range(cols):
             if grid[r][c] == '1':

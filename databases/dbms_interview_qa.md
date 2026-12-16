@@ -410,7 +410,7 @@ CREATE TABLE Orders_Bad (
 );
 
 -- Problem: Customer info repeated for every order
-INSERT INTO Orders_Bad VALUES 
+INSERT INTO Orders_Bad VALUES
 (1, 'Alice', 'alice@email.com', 'Laptop', 999.99),
 (2, 'Alice', 'alice@email.com', 'Mouse', 25.99),  -- Redundant customer data
 (3, 'Bob', 'bob@email.com', 'Keyboard', 75.00);
@@ -632,16 +632,16 @@ CREATE TABLE Employees (
 );
 
 -- Test constraints
-INSERT INTO Employees (emp_id, emp_name, email, age) 
+INSERT INTO Employees (emp_id, emp_name, email, age)
 VALUES (1, 'Alice', 'alice@company.com', 25);  -- Success
 
--- INSERT INTO Employees (emp_id, emp_name, age) 
+-- INSERT INTO Employees (emp_id, emp_name, age)
 -- VALUES (2, NULL, 30);  -- ERROR: NOT NULL constraint
 
--- INSERT INTO Employees (emp_id, emp_name, email, age) 
+-- INSERT INTO Employees (emp_id, emp_name, email, age)
 -- VALUES (3, 'Bob', 'alice@company.com', 30);  -- ERROR: UNIQUE constraint
 
--- INSERT INTO Employees (emp_id, emp_name, email, age) 
+-- INSERT INTO Employees (emp_id, emp_name, email, age)
 -- VALUES (4, 'Charlie', 'charlie@company.com', 15);  -- ERROR: CHECK constraint
 ```
 
@@ -788,11 +788,11 @@ SELECT * FROM Flights WHERE flight_id = 101 AND available_seats > 0;
 UPDATE Flights SET available_seats = available_seats - 1 WHERE flight_id = 101;
 
 -- Step 3: Create booking record
-INSERT INTO Bookings (customer_id, flight_id, seat_number) 
+INSERT INTO Bookings (customer_id, flight_id, seat_number)
 VALUES (500, 101, '12A');
 
 -- Step 4: Process payment
-INSERT INTO Payments (booking_id, amount, status) 
+INSERT INTO Payments (booking_id, amount, status)
 VALUES (LAST_INSERT_ID(), 250.00, 'paid');
 
 -- If all succeed, commit
@@ -866,10 +866,10 @@ SELECT * FROM Employees ORDER BY salary DESC;
 SELECT * FROM Employees ORDER BY department ASC, salary DESC;
 
 -- Combined
-SELECT name, salary 
-FROM Employees 
-WHERE department = 'IT' 
-ORDER BY salary DESC 
+SELECT name, salary
+FROM Employees
+WHERE department = 'IT'
+ORDER BY salary DESC
 LIMIT 10;
 
 -- WHERE with various operators
@@ -934,7 +934,7 @@ SELECT department, AVG(age) as avg_age FROM Employees GROUP BY department;
 SELECT MIN(salary) as lowest, MAX(salary) as highest FROM Employees;
 
 -- Multiple aggregates
-SELECT 
+SELECT
     COUNT(*) as count,
     AVG(salary) as avg_salary,
     MIN(salary) as min_salary,
@@ -1345,7 +1345,7 @@ CREATE TABLE Employees (
     manager_id INT
 );
 
-INSERT INTO Employees VALUES 
+INSERT INTO Employees VALUES
 (1, 'Alice', NULL),  -- CEO
 (2, 'Bob', 1),       -- Reports to Alice
 (3, 'Charlie', 1),   -- Reports to Alice
@@ -1456,7 +1456,7 @@ FROM (
 WHERE avg_salary > 50000;
 
 -- Subquery in SELECT clause
-SELECT 
+SELECT
     name,
     salary,
     (SELECT AVG(salary) FROM Employees) as company_avg
@@ -1516,7 +1516,7 @@ JOIN Departments d ON e.dept_id = d.dept_id;
 
 -- Create view with aggregation
 CREATE VIEW DepartmentStats AS
-SELECT 
+SELECT
     dept_id,
     COUNT(*) as employee_count,
     AVG(salary) as avg_salary,
@@ -1702,14 +1702,14 @@ BEGIN
     DECLARE done INT DEFAULT FALSE;
     DECLARE emp_name VARCHAR(50);
     DECLARE emp_salary DECIMAL(10,2);
-    
-    DECLARE emp_cursor CURSOR FOR 
+
+    DECLARE emp_cursor CURSOR FOR
         SELECT name, salary FROM Employees;
-    
+
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
-    
+
     OPEN emp_cursor;
-    
+
     read_loop: LOOP
         FETCH emp_cursor INTO emp_name, emp_salary;
         IF done THEN
@@ -1720,7 +1720,7 @@ BEGIN
             UPDATE Employees SET salary = salary * 1.1 WHERE name = emp_name;
         END IF;
     END LOOP;
-    
+
     CLOSE emp_cursor;
 END //
 DELIMITER ;
@@ -2251,9 +2251,9 @@ WITH RECURSIVE EmployeeHierarchy AS (
     SELECT emp_id, name, manager_id, 1 as level
     FROM Employees
     WHERE manager_id IS NULL
-    
+
     UNION ALL
-    
+
     SELECT e.emp_id, e.name, e.manager_id, eh.level + 1
     FROM Employees e
     JOIN EmployeeHierarchy eh ON e.manager_id = eh.emp_id
@@ -2347,8 +2347,8 @@ Data warehouses store historical data for business intelligence and analytics, s
 SELECT * FROM Orders WHERE YEAR(order_date) = 2023;
 
 -- Good
-SELECT order_id, customer_id, amount 
-FROM Orders 
+SELECT order_id, customer_id, amount
+FROM Orders
 WHERE order_date >= '2023-01-01' AND order_date < '2024-01-01';
 
 -- Use EXPLAIN
@@ -2562,13 +2562,13 @@ In distributed systems, a transaction may span multiple databases or services. 2
 **The Two Phases:**
 
 **Phase 1 — Prepare (Voting Phase):**
-```
+```text
 Coordinator → All Participants: "Can you commit?"
 Each Participant: Writes to WAL, acquires locks, responds "YES" or "NO"
 ```
 
 **Phase 2 — Commit/Abort (Decision Phase):**
-```
+```text
 If ALL said YES → Coordinator sends COMMIT to all
 If ANY said NO  → Coordinator sends ABORT to all
 Each Participant: Executes the decision and releases locks
@@ -2582,7 +2582,7 @@ BEGIN TRANSACTION;
 UPDATE accounts SET balance = balance - 100 WHERE id = 1;
 -- PREPARE (Phase 1): Write to WAL, hold locks, respond YES
 
--- Node 2: Credit account  
+-- Node 2: Credit account
 BEGIN TRANSACTION;
 UPDATE accounts SET balance = balance + 100 WHERE id = 2;
 -- PREPARE (Phase 1): Write to WAL, hold locks, respond YES
@@ -2875,12 +2875,12 @@ Good database design balances normalization, performance, and maintainability �
 **Code Example:**
 ```sql
 -- OLTP Query (simple, indexed, fast)
-SELECT order_id, total_amount 
-FROM orders 
+SELECT order_id, total_amount
+FROM orders
 WHERE customer_id = 12345 AND status = 'pending';
 
 -- OLAP Query (complex aggregation, slow, analytical)
-SELECT 
+SELECT
     YEAR(order_date) as year,
     MONTH(order_date) as month,
     product_category,
@@ -3235,11 +3235,11 @@ Backup strategy depends on RTO/RPO requirements. Full + incremental + log backup
 SELECT column1, column2 FROM table WHERE condition ORDER BY column1 DESC;
 
 -- JOIN
-SELECT t1.col, t2.col FROM table1 t1 
+SELECT t1.col, t2.col FROM table1 t1
 JOIN table2 t2 ON t1.id = t2.foreign_id;
 
 -- GROUP BY with HAVING
-SELECT department, COUNT(*) as count FROM employees 
+SELECT department, COUNT(*) as count FROM employees
 GROUP BY department HAVING count > 5;
 
 -- Subquery
@@ -3249,7 +3249,7 @@ SELECT * FROM employees WHERE salary > (SELECT AVG(salary) FROM employees);
 ### Advanced Operations
 ```sql
 -- Window Functions
-SELECT name, salary, 
+SELECT name, salary,
        RANK() OVER (PARTITION BY department ORDER BY salary DESC) as rank
 FROM employees;
 
@@ -3260,8 +3260,8 @@ WITH high_earners AS (
 SELECT * FROM high_earners WHERE department = 'IT';
 
 -- CASE Statement
-SELECT name, 
-       CASE 
+SELECT name,
+       CASE
            WHEN salary < 50000 THEN 'Low'
            WHEN salary < 100000 THEN 'Medium'
            ELSE 'High'

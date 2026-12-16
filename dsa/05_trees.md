@@ -10,7 +10,7 @@ A **tree** is a hierarchical data structure with a root node and subtrees of chi
 
 ### Terminology
 
-```
+```text
         1          ← root
        / \
       2   3        ← internal nodes
@@ -201,7 +201,7 @@ def all_path_sums(root, target):
 def diameter_of_binary_tree(root):
     """Longest path between any two nodes. O(n) time."""
     max_diameter = [0]
-    
+
     def height(node):
         if not node:
             return 0
@@ -209,7 +209,7 @@ def diameter_of_binary_tree(root):
         right_h = height(node.right)
         max_diameter[0] = max(max_diameter[0], left_h + right_h)
         return 1 + max(left_h, right_h)
-    
+
     height(root)
     return max_diameter[0]
 ```

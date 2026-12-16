@@ -202,41 +202,41 @@ class Node:
 class LinkedList:
     def __init__(self):
         self.head = None
-  
+
     # Insert at beginning - O(1)
     def insert_at_head(self, data):
         new_node = Node(data)
         new_node.next = self.head
         self.head = new_node
-  
+
     # Insert at end - O(n)
     def insert_at_tail(self, data):
         new_node = Node(data)
         if not self.head:
             self.head = new_node
             return
-      
+
         current = self.head
         while current.next:
             current = current.next
         current.next = new_node
-  
+
     # Delete node - O(n)
     def delete(self, data):
         if not self.head:
             return
-      
+
         if self.head.data == data:
             self.head = self.head.next
             return
-      
+
         current = self.head
         while current.next:
             if current.next.data == data:
                 current.next = current.next.next
                 return
             current = current.next
-  
+
     # Search - O(n)
     def search(self, data):
         current = self.head
@@ -245,7 +245,7 @@ class LinkedList:
                 return True
             current = current.next
         return False
-  
+
     # Display - O(n)
     def display(self):
         elements = []
@@ -254,7 +254,7 @@ class LinkedList:
             elements.append(current.data)
             current = current.next
         return elements
-  
+
     # Reverse linked list - O(n)
     def reverse(self):
         prev = None
@@ -265,7 +265,7 @@ class LinkedList:
             prev = current
             current = next_node
         self.head = prev
-  
+
     # Find middle element - O(n) using slow/fast pointers
     def find_middle(self):
         slow = fast = self.head
@@ -273,7 +273,7 @@ class LinkedList:
             slow = slow.next
             fast = fast.next.next
         return slow.data if slow else None
-  
+
     # Detect cycle - O(n)
     def has_cycle(self):
         slow = fast = self.head
@@ -305,7 +305,7 @@ class DNode:
 class DoublyLinkedList:
     def __init__(self):
         self.head = None
-  
+
     def insert_at_head(self, data):
         new_node = DNode(data)
         if self.head:
@@ -358,23 +358,23 @@ LIFO (Last In First Out) data structure. Elements added/removed from top only.
 class Stack:
     def __init__(self):
         self.items = []
-  
+
     def is_empty(self):
         return len(self.items) == 0
-  
+
     def push(self, item):
         self.items.append(item)  # O(1)
-  
+
     def pop(self):
         if not self.is_empty():
             return self.items.pop()  # O(1)
         raise IndexError("Stack is empty")
-  
+
     def peek(self):
         if not self.is_empty():
             return self.items[-1]
         raise IndexError("Stack is empty")
-  
+
     def size(self):
         return len(self.items)
 
@@ -400,14 +400,14 @@ stack.pop()         # Pop
 def is_balanced(expression):
     stack = []
     pairs = {')': '(', '}': '{', ']': '['}
-  
+
     for char in expression:
         if char in '({[':
             stack.append(char)
         elif char in ')}]':
             if not stack or stack.pop() != pairs[char]:
                 return False
-  
+
     return len(stack) == 0
 
 print(is_balanced("({[]})"))  # True
@@ -443,14 +443,14 @@ print(evaluate_postfix("3 4 + 2 *"))  # (3+4)*2 = 14
 def next_greater_element(arr):
     result = [-1] * len(arr)
     stack = []
-  
+
     for i in range(len(arr) - 1, -1, -1):
         while stack and stack[-1] <= arr[i]:
             stack.pop()
         if stack:
             result[i] = stack[-1]
         stack.append(arr[i])
-  
+
     return result
 
 print(next_greater_element([4, 5, 2, 10, 8]))
@@ -508,23 +508,23 @@ from collections import deque
 class Queue:
     def __init__(self):
         self.items = deque()
-  
+
     def is_empty(self):
         return len(self.items) == 0
-  
+
     def enqueue(self, item):
         self.items.append(item)  # O(1)
-  
+
     def dequeue(self):
         if not self.is_empty():
             return self.items.popleft()  # O(1)
         raise IndexError("Queue is empty")
-  
+
     def front(self):
         if not self.is_empty():
             return self.items[0]
         raise IndexError("Queue is empty")
-  
+
     def size(self):
         return len(self.items)
 
@@ -551,28 +551,28 @@ class CircularQueue:
         self.queue = [None] * capacity
         self.front = self.rear = -1
         self.size = 0
-  
+
     def is_full(self):
         return self.size == self.capacity
-  
+
     def is_empty(self):
         return self.size == 0
-  
+
     def enqueue(self, item):
         if self.is_full():
             raise OverflowError("Queue is full")
-      
+
         if self.front == -1:
             self.front = 0
-      
+
         self.rear = (self.rear + 1) % self.capacity
         self.queue[self.rear] = item
         self.size += 1
-  
+
     def dequeue(self):
         if self.is_empty():
             raise IndexError("Queue is empty")
-      
+
         item = self.queue[self.front]
         if self.front == self.rear:
             self.front = self.rear = -1
@@ -590,11 +590,11 @@ def bfs(graph, start):
     visited = set()
     queue = deque([start])
     visited.add(start)
-  
+
     while queue:
         node = queue.popleft()
         print(node, end=" ")
-      
+
         for neighbor in graph[node]:
             if neighbor not in visited:
                 visited.add(neighbor)
@@ -604,25 +604,25 @@ def bfs(graph, start):
 def level_order(root):
     if not root:
         return []
-  
+
     result = []
     queue = deque([root])
-  
+
     while queue:
         level_size = len(queue)
         level = []
-      
+
         for _ in range(level_size):
             node = queue.popleft()
             level.append(node.val)
-          
+
             if node.left:
                 queue.append(node.left)
             if node.right:
                 queue.append(node.right)
-      
+
         result.append(level)
-  
+
     return result
 ```
 
@@ -706,10 +706,10 @@ class HashTable:
     def __init__(self, size=10):
         self.size = size
         self.table = [[] for _ in range(size)]
-  
+
     def _hash(self, key):
         return hash(key) % self.size
-  
+
     def insert(self, key, value):
         index = self._hash(key)
         # Chaining: store multiple items at same index
@@ -718,14 +718,14 @@ class HashTable:
                 self.table[index][i] = (key, value)
                 return
         self.table[index].append((key, value))
-  
+
     def get(self, key):
         index = self._hash(key)
         for k, v in self.table[index]:
             if k == key:
                 return v
         return None
-  
+
     def delete(self, key):
         index = self._hash(key)
         for i, (k, v) in enumerate(self.table[index]):
@@ -761,7 +761,7 @@ def first_unique_char(s):
     count = {}
     for char in s:
         count[char] = count.get(char, 0) + 1
-  
+
     for i, char in enumerate(s):
         if count[char] == 1:
             return i
@@ -835,7 +835,7 @@ class TreeNode:
 class BinaryTree:
     def __init__(self):
         self.root = None
-  
+
     # Traversal methods
     def inorder(self, node, result=[]):
         # Left -> Root -> Right
@@ -844,7 +844,7 @@ class BinaryTree:
             result.append(node.val)
             self.inorder(node.right, result)
         return result
-  
+
     def preorder(self, node, result=[]):
         # Root -> Left -> Right
         if node:
@@ -852,7 +852,7 @@ class BinaryTree:
             self.preorder(node.left, result)
             self.preorder(node.right, result)
         return result
-  
+
     def postorder(self, node, result=[]):
         # Left -> Right -> Root
         if node:
@@ -860,46 +860,46 @@ class BinaryTree:
             self.postorder(node.right, result)
             result.append(node.val)
         return result
-  
+
     def level_order(self, root):
         if not root:
             return []
-      
+
         result = []
         queue = [root]
-      
+
         while queue:
             level = []
             level_size = len(queue)
-          
+
             for _ in range(level_size):
                 node = queue.pop(0)
                 level.append(node.val)
-              
+
                 if node.left:
                     queue.append(node.left)
                 if node.right:
                     queue.append(node.right)
-          
+
             result.append(level)
-      
+
         return result
-  
+
     def height(self, node):
         if not node:
             return 0
         return 1 + max(self.height(node.left), self.height(node.right))
-  
+
     def is_balanced(self, node):
         if not node:
             return True
-      
+
         left_height = self.height(node.left)
         right_height = self.height(node.right)
-      
+
         if abs(left_height - right_height) > 1:
             return False
-      
+
         return self.is_balanced(node.left) and self.is_balanced(node.right)
 
 # Create tree:     1
@@ -936,20 +936,20 @@ def is_symmetric(root):
             return True
         if not left or not right:
             return False
-        return (left.val == right.val and 
-                is_mirror(left.left, right.right) and 
+        return (left.val == right.val and
+                is_mirror(left.left, right.right) and
                 is_mirror(left.right, right.left))
-  
+
     return is_mirror(root, root) if root else True
 
 # 3. Lowest common ancestor
 def lca(root, p, q):
     if not root or root == p or root == q:
         return root
-  
+
     left = lca(root.left, p, q)
     right = lca(root.right, p, q)
-  
+
     if left and right:
         return root
     return left if left else right
@@ -1004,13 +1004,13 @@ class BSTNode:
 class BST:
     def __init__(self):
         self.root = None
-  
+
     def insert(self, val):
         if not self.root:
             self.root = BSTNode(val)
         else:
             self._insert_helper(self.root, val)
-  
+
     def _insert_helper(self, node, val):
         if val < node.val:
             if node.left:
@@ -1022,10 +1022,10 @@ class BST:
                 self._insert_helper(node.right, val)
             else:
                 node.right = BSTNode(val)
-  
+
     def search(self, val):
         return self._search_helper(self.root, val)
-  
+
     def _search_helper(self, node, val):
         if not node:
             return False
@@ -1035,20 +1035,20 @@ class BST:
             return self._search_helper(node.left, val)
         else:
             return self._search_helper(node.right, val)
-  
+
     def find_min(self, node):
         current = node
         while current.left:
             current = current.left
         return current
-  
+
     def delete(self, val):
         self.root = self._delete_helper(self.root, val)
-  
+
     def _delete_helper(self, node, val):
         if not node:
             return None
-      
+
         if val < node.val:
             node.left = self._delete_helper(node.left, val)
         elif val > node.val:
@@ -1059,14 +1059,14 @@ class BST:
                 return node.right
             elif not node.right:
                 return node.left
-          
+
             # Node with two children: get inorder successor
             min_node = self.find_min(node.right)
             node.val = min_node.val
             node.right = self._delete_helper(node.right, min_node.val)
-      
+
         return node
-  
+
     def inorder(self, node, result=[]):
         if node:
             self.inorder(node.left, result)
@@ -1091,10 +1091,10 @@ bst.delete(30)
 def is_valid_bst(root, min_val=float('-inf'), max_val=float('inf')):
     if not root:
         return True
-  
+
     if root.val <= min_val or root.val >= max_val:
         return False
-  
+
     return (is_valid_bst(root.left, min_val, root.val) and
             is_valid_bst(root.right, root.val, max_val))
 
@@ -1103,7 +1103,7 @@ def kth_smallest(root, k):
     stack = []
     current = root
     count = 0
-  
+
     while True:
         if current:
             stack.append(current)
@@ -1150,70 +1150,70 @@ class AVLNode:
 class AVLTree:
     def get_height(self, node):
         return node.height if node else 0
-  
+
     def get_balance(self, node):
         return self.get_height(node.left) - self.get_height(node.right) if node else 0
-  
+
     def right_rotate(self, z):
         y = z.left
         T3 = y.right
-      
+
         y.right = z
         z.left = T3
-      
+
         z.height = 1 + max(self.get_height(z.left), self.get_height(z.right))
         y.height = 1 + max(self.get_height(y.left), self.get_height(y.right))
-      
+
         return y
-  
+
     def left_rotate(self, z):
         y = z.right
         T2 = y.left
-      
+
         y.left = z
         z.right = T2
-      
+
         z.height = 1 + max(self.get_height(z.left), self.get_height(z.right))
         y.height = 1 + max(self.get_height(y.left), self.get_height(y.right))
-      
+
         return y
-  
+
     def insert(self, node, val):
         # Step 1: Normal BST insertion
         if not node:
             return AVLNode(val)
-      
+
         if val < node.val:
             node.left = self.insert(node.left, val)
         else:
             node.right = self.insert(node.right, val)
-      
+
         # Step 2: Update height
-        node.height = 1 + max(self.get_height(node.left), 
+        node.height = 1 + max(self.get_height(node.left),
                               self.get_height(node.right))
-      
+
         # Step 3: Get balance factor
         balance = self.get_balance(node)
-      
+
         # Step 4: Balance the tree
         # Left Left Case
         if balance > 1 and val < node.left.val:
             return self.right_rotate(node)
-      
+
         # Right Right Case
         if balance < -1 and val > node.right.val:
             return self.left_rotate(node)
-      
+
         # Left Right Case
         if balance > 1 and val > node.left.val:
             node.left = self.left_rotate(node.left)
             return self.right_rotate(node)
-      
+
         # Right Left Case
         if balance < -1 and val < node.right.val:
             node.right = self.right_rotate(node.right)
             return self.left_rotate(node)
-      
+
         return node
 
 # Usage
@@ -1288,7 +1288,7 @@ class Task:
     def __init__(self, priority, name):
         self.priority = priority
         self.name = name
-  
+
     def __lt__(self, other):
         return self.priority < other.priority
 
@@ -1313,21 +1313,21 @@ def find_kth_largest(nums, k):
 def merge_k_sorted(lists):
     heap = []
     result = []
-  
+
     # Add first element from each list
     for i, lst in enumerate(lists):
         if lst:
             heapq.heappush(heap, (lst[0], i, 0))
-  
+
     while heap:
         val, list_idx, elem_idx = heapq.heappop(heap)
         result.append(val)
-      
+
         # Add next element from same list
         if elem_idx + 1 < len(lists[list_idx]):
             next_val = lists[list_idx][elem_idx + 1]
             heapq.heappush(heap, (next_val, list_idx, elem_idx + 1))
-  
+
     return result
 
 # 3. Top K frequent elements
@@ -1382,21 +1382,21 @@ Graph is a collection of nodes (vertices) connected by edges. Can be directed or
 class Graph:
     def __init__(self):
         self.graph = {}
-  
+
     def add_vertex(self, vertex):
         if vertex not in self.graph:
             self.graph[vertex] = []
-  
+
     def add_edge(self, v1, v2, directed=False):
         if v1 not in self.graph:
             self.add_vertex(v1)
         if v2 not in self.graph:
             self.add_vertex(v2)
-      
+
         self.graph[v1].append(v2)
         if not directed:
             self.graph[v2].append(v1)
-  
+
     def display(self):
         for vertex, edges in self.graph.items():
             print(f"{vertex}: {edges}")
@@ -1417,7 +1417,7 @@ g.display()
 class WeightedGraph:
     def __init__(self):
         self.graph = {}
-  
+
     def add_edge(self, v1, v2, weight):
         if v1 not in self.graph:
             self.graph[v1] = []
@@ -1438,14 +1438,14 @@ from collections import deque
 def dfs(graph, start, visited=None):
     if visited is None:
         visited = set()
-  
+
     visited.add(start)
     print(start, end=' ')
-  
+
     for neighbor in graph.get(start, []):
         if neighbor not in visited:
             dfs(graph, neighbor, visited)
-  
+
     return visited
 
 # BFS - Breadth First Search
@@ -1453,16 +1453,16 @@ def bfs(graph, start):
     visited = set([start])
     queue = deque([start])
     result = []
-  
+
     while queue:
         vertex = queue.popleft()
         result.append(vertex)
-      
+
         for neighbor in graph.get(vertex, []):
             if neighbor not in visited:
                 visited.add(neighbor)
                 queue.append(neighbor)
-  
+
     return result
 
 graph = {
@@ -1485,7 +1485,7 @@ print("\nBFS:", bfs(graph, 'A'))  # ['A', 'B', 'C', 'D', 'E', 'F']
 # 1. Detect cycle in undirected graph
 def has_cycle(graph):
     visited = set()
-  
+
     def dfs(node, parent):
         visited.add(node)
         for neighbor in graph.get(node, []):
@@ -1495,7 +1495,7 @@ def has_cycle(graph):
             elif neighbor != parent:
                 return True
         return False
-  
+
     for node in graph:
         if node not in visited:
             if dfs(node, None):
@@ -1508,27 +1508,27 @@ def count_components(n, edges):
     for u, v in edges:
         graph[u].append(v)
         graph[v].append(u)
-  
+
     visited = set()
     count = 0
-  
+
     def dfs(node):
         visited.add(node)
         for neighbor in graph[node]:
             if neighbor not in visited:
                 dfs(neighbor)
-  
+
     for i in range(n):
         if i not in visited:
             dfs(i)
             count += 1
-  
+
     return count
 
 # 3. Is graph bipartite?
 def is_bipartite(graph):
     color = {}
-  
+
     def dfs(node, c):
         color[node] = c
         for neighbor in graph.get(node, []):
@@ -1538,7 +1538,7 @@ def is_bipartite(graph):
             elif color[neighbor] == c:
                 return False
         return True
-  
+
     for node in graph:
         if node not in color:
             if not dfs(node, 0):
@@ -1594,7 +1594,7 @@ class TrieNode:
 class Trie:
     def __init__(self):
         self.root = TrieNode()
-  
+
     def insert(self, word):
         node = self.root
         for char in word:
@@ -1602,7 +1602,7 @@ class Trie:
                 node.children[char] = TrieNode()
             node = node.children[char]
         node.is_end_of_word = True
-  
+
     def search(self, word):
         node = self.root
         for char in word:
@@ -1610,7 +1610,7 @@ class Trie:
                 return False
             node = node.children[char]
         return node.is_end_of_word
-  
+
     def starts_with(self, prefix):
         node = self.root
         for char in prefix:
@@ -1618,7 +1618,7 @@ class Trie:
                 return False
             node = node.children[char]
         return True
-  
+
     def delete(self, word):
         def _delete(node, word, index):
             if index == len(word):
@@ -1626,48 +1626,48 @@ class Trie:
                     return False
                 node.is_end_of_word = False
                 return len(node.children) == 0
-          
+
             char = word[index]
             if char not in node.children:
                 return False
-          
+
             child_node = node.children[char]
             should_delete = _delete(child_node, word, index + 1)
-          
+
             if should_delete:
                 del node.children[char]
                 return len(node.children) == 0 and not node.is_end_of_word
-          
+
             return False
-      
+
         _delete(self.root, word, 0)
-  
+
     def get_all_words(self):
         words = []
         def dfs(node, current_word):
             if node.is_end_of_word:
                 words.append(current_word)
-          
+
             for char, child_node in node.children.items():
                 dfs(child_node, current_word + char)
-      
+
         dfs(self.root, "")
         return words
-  
+
     def autocomplete(self, prefix):
         node = self.root
         for char in prefix:
             if char not in node.children:
                 return []
             node = node.children[char]
-      
+
         words = []
         def dfs(node, current):
             if node.is_end_of_word:
                 words.append(prefix + current)
             for char, child_node in node.children.items():
                 dfs(child_node, current + char)
-      
+
         dfs(node, "")
         return words
 
@@ -1691,19 +1691,19 @@ print(trie.get_all_words())         # All inserted words
 def longest_common_prefix(strs):
     if not strs:
         return ""
-  
+
     trie = Trie()
     for s in strs:
         trie.insert(s)
-  
+
     node = trie.root
     prefix = ""
-  
+
     while len(node.children) == 1 and not node.is_end_of_word:
         char = list(node.children.keys())[0]
         prefix += char
         node = node.children[char]
-  
+
     return prefix
 
 # 2. Word search in 2D board
@@ -1711,7 +1711,7 @@ def word_search(board, words):
     trie = Trie()
     for word in words:
         trie.insert(word)
-  
+
     # Use trie to efficiently search multiple words
     # Implementation omitted for brevity
     pass
@@ -1738,14 +1738,14 @@ class PriorityQueueHeap:
     def __init__(self):
         self.heap = []
         self.index = 0
-  
+
     def push(self, item, priority):
         heapq.heappush(self.heap, (priority, self.index, item))
         self.index += 1
-  
+
     def pop(self):
         return heapq.heappop(self.heap)[2]
-  
+
     def is_empty(self):
         return len(self.heap) == 0
 
@@ -1772,10 +1772,10 @@ while not pq2.empty():
 class MaxPriorityQueue:
     def __init__(self):
         self.heap = []
-  
+
     def push(self, item, priority):
         heapq.heappush(self.heap, (-priority, item))
-  
+
     def pop(self):
         return heapq.heappop(self.heap)[1]
 
@@ -1823,26 +1823,26 @@ print(linear_search([5, 3, 7, 1, 9], 7))  # 2
 ```python
 def binary_search(arr, target):
     left, right = 0, len(arr) - 1
-  
+
     while left <= right:
         mid = (left + right) // 2
-      
+
         if arr[mid] == target:
             return mid
         elif arr[mid] < target:
             left = mid + 1
         else:
             right = mid - 1
-  
+
     return -1
 
 # Recursive version
 def binary_search_recursive(arr, target, left, right):
     if left > right:
         return -1
-  
+
     mid = (left + right) // 2
-  
+
     if arr[mid] == target:
         return mid
     elif arr[mid] < target:
@@ -1957,17 +1957,17 @@ Basic sorts are O(n²) but simple and efficient for small datasets. Insertion so
 def merge_sort(arr):
     if len(arr) <= 1:
         return arr
-  
+
     mid = len(arr) // 2
     left = merge_sort(arr[:mid])
     right = merge_sort(arr[mid:])
-  
+
     return merge(left, right)
 
 def merge(left, right):
     result = []
     i = j = 0
-  
+
     while i < len(left) and j < len(right):
         if left[i] <= right[j]:
             result.append(left[i])
@@ -1975,7 +1975,7 @@ def merge(left, right):
         else:
             result.append(right[j])
             j += 1
-  
+
     result.extend(left[i:])
     result.extend(right[j:])
     return result
@@ -1992,12 +1992,12 @@ print(merge_sort([38, 27, 43, 3, 9, 82, 10]))
 def quick_sort(arr):
     if len(arr) <= 1:
         return arr
-  
+
     pivot = arr[len(arr) // 2]
     left = [x for x in arr if x < pivot]
     middle = [x for x in arr if x == pivot]
     right = [x for x in arr if x > pivot]
-  
+
     return quick_sort(left) + middle + quick_sort(right)
 
 # In-place version
@@ -2010,12 +2010,12 @@ def quick_sort_inplace(arr, low, high):
 def partition(arr, low, high):
     pivot = arr[high]
     i = low - 1
-  
+
     for j in range(low, high):
         if arr[j] <= pivot:
             i += 1
             arr[i], arr[j] = arr[j], arr[i]
-  
+
     arr[i + 1], arr[high] = arr[high], arr[i + 1]
     return i + 1
 
@@ -2032,29 +2032,29 @@ print(arr)
 ```python
 def heap_sort(arr):
     n = len(arr)
-  
+
     # Build max heap
     for i in range(n // 2 - 1, -1, -1):
         heapify(arr, n, i)
-  
+
     # Extract elements one by one
     for i in range(n - 1, 0, -1):
         arr[0], arr[i] = arr[i], arr[0]
         heapify(arr, i, 0)
-  
+
     return arr
 
 def heapify(arr, n, i):
     largest = i
     left = 2 * i + 1
     right = 2 * i + 2
-  
+
     if left < n and arr[left] > arr[largest]:
         largest = left
-  
+
     if right < n and arr[right] > arr[largest]:
         largest = right
-  
+
     if largest != i:
         arr[i], arr[largest] = arr[largest], arr[i]
         heapify(arr, n, largest)
@@ -2162,33 +2162,33 @@ def solve_n_queens(n):
         for i in range(row):
             if board[i][col] == 1:
                 return False
-      
+
         # Check diagonals
         for i, j in zip(range(row, -1, -1), range(col, -1, -1)):
             if board[i][j] == 1:
                 return False
-      
+
         for i, j in zip(range(row, -1, -1), range(col, n)):
             if board[i][j] == 1:
                 return False
-      
+
         return True
-  
+
     def solve(board, row):
         if row >= n:
             return True
-      
+
         for col in range(n):
             if is_safe(board, row, col):
                 board[row][col] = 1
-              
+
                 if solve(board, row + 1):
                     return True
-              
+
                 board[row][col] = 0  # Backtrack
-      
+
         return False
-  
+
     board = [[0] * n for _ in range(n)]
     solve(board, 0)
     return board
@@ -2200,7 +2200,7 @@ def solve_sudoku(board):
         for i in range(9):
             if board[row][i] == num or board[i][col] == num:
                 return False
-      
+
         # Check 3x3 box
         box_row, box_col = 3 * (row // 3), 3 * (col // 3)
         for i in range(box_row, box_row + 3):
@@ -2208,7 +2208,7 @@ def solve_sudoku(board):
                 if board[i][j] == num:
                     return False
         return True
-  
+
     def solve():
         for i in range(9):
             for j in range(9):
@@ -2216,14 +2216,14 @@ def solve_sudoku(board):
                     for num in range(1, 10):
                         if is_valid(board, i, j, num):
                             board[i][j] = num
-                          
+
                             if solve():
                                 return True
-                          
+
                             board[i][j] = 0  # Backtrack
                     return False
         return True
-  
+
     solve()
     return board
 ```
@@ -2337,7 +2337,7 @@ def activity_selection(start, finish):
     activities = sorted(zip(start, finish), key=lambda x: x[1])
     selected = [activities[0]]
     last_finish = activities[0][1]
-  
+
     for i in range(1, n):
         if activities[i][0] >= last_finish:
             selected.append(activities[i])
@@ -2348,7 +2348,7 @@ def activity_selection(start, finish):
 def fractional_knapsack(weights, values, capacity):
     items = [(v/w, w, v) for v, w in zip(values, weights)]
     items.sort(reverse=True)
-  
+
     total_value = 0
     for ratio, weight, value in items:
         if capacity >= weight:
@@ -2388,7 +2388,7 @@ def max_subarray(arr):
 def closest_pair_distance(points):
     def distance(p1, p2):
         return ((p1[0] - p2[0])**2 + (p1[1] - p2[1])**2)**0.5
-  
+
     points.sort()
     # Simplified version - O(n log n)
     min_dist = float('inf')
@@ -2481,7 +2481,7 @@ def max_sum_subarray(arr, k):
 def longest_unique_substring(s):
     char_set = set()
     left = max_length = 0
-  
+
     for right in range(len(s)):
         while s[right] in char_set:
             char_set.remove(s[left])
@@ -2535,7 +2535,7 @@ def count_islands(grid):
         grid[i][j] = '0'
         for di, dj in [(0,1), (1,0), (0,-1), (-1,0)]:
             dfs(i + di, j + dj)
-  
+
     count = 0
     for i in range(len(grid)):
         for j in range(len(grid[0])):
@@ -2580,20 +2580,20 @@ def dijkstra(graph, start):
     distances = {node: float('inf') for node in graph}
     distances[start] = 0
     pq = [(0, start)]
-  
+
     while pq:
         current_dist, current_node = heapq.heappop(pq)
-      
+
         if current_dist > distances[current_node]:
             continue
-      
+
         for neighbor, weight in graph[current_node]:
             distance = current_dist + weight
-          
+
             if distance < distances[neighbor]:
                 distances[neighbor] = distance
                 heapq.heappush(pq, (distance, neighbor))
-  
+
     return distances
 
 graph = {
@@ -2641,20 +2641,20 @@ Finds shortest paths, handles negative weights, detects negative cycles.
 def bellman_ford(graph, start, n):
     distances = {i: float('inf') for i in range(n)}
     distances[start] = 0
-  
+
     # Relax edges n-1 times
     for _ in range(n - 1):
         for u in graph:
             for v, weight in graph[u]:
                 if distances[u] + weight < distances[v]:
                     distances[v] = distances[u] + weight
-  
+
     # Check for negative cycles
     for u in graph:
         for v, weight in graph[u]:
             if distances[u] + weight < distances[v]:
                 return "Negative cycle detected"
-  
+
     return distances
 ```
 
@@ -2671,19 +2671,19 @@ Finds shortest paths between all pairs of vertices using dynamic programming.
 ```python
 def floyd_warshall(graph, n):
     dist = [[float('inf')] * n for _ in range(n)]
-  
+
     for i in range(n):
         dist[i][i] = 0
-  
+
     for u in graph:
         for v, weight in graph[u]:
             dist[u][v] = weight
-  
+
     for k in range(n):
         for i in range(n):
             for j in range(n):
                 dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])
-  
+
     return dist
 ```
 
@@ -2705,36 +2705,36 @@ def topological_sort_bfs(graph, n):
     for u in graph:
         for v in graph[u]:
             in_degree[v] += 1
-  
+
     queue = deque([i for i in range(n) if in_degree[i] == 0])
     result = []
-  
+
     while queue:
         node = queue.popleft()
         result.append(node)
-      
+
         for neighbor in graph.get(node, []):
             in_degree[neighbor] -= 1
             if in_degree[neighbor] == 0:
                 queue.append(neighbor)
-  
+
     return result if len(result) == n else []
 
 def topological_sort_dfs(graph, n):
     visited = [False] * n
     stack = []
-  
+
     def dfs(node):
         visited[node] = True
         for neighbor in graph.get(node, []):
             if not visited[neighbor]:
                 dfs(neighbor)
         stack.append(node)
-  
+
     for i in range(n):
         if not visited[i]:
             dfs(i)
-  
+
     return stack[::-1]
 ```
 
@@ -2776,12 +2776,12 @@ class UnionFind:
     def __init__(self, n):
         self.parent = list(range(n))
         self.rank = [0] * n
-  
+
     def find(self, x):
         if self.parent[x] != x:
             self.parent[x] = self.find(self.parent[x])
         return self.parent[x]
-  
+
     def union(self, x, y):
         px, py = self.find(x), self.find(y)
         if px == py:
@@ -2798,12 +2798,12 @@ def kruskal(n, edges):
     uf = UnionFind(n)
     mst = []
     total_weight = 0
-  
+
     for u, v, weight in edges:
         if uf.union(u, v):
             mst.append((u, v, weight))
             total_weight += weight
-  
+
     return mst, total_weight
 
 # Prim's Algorithm
@@ -2813,17 +2813,17 @@ def prim(graph, start):
     edges = [(weight, start, to) for to, weight in graph[start]]
     heapq.heapify(edges)
     mst = []
-  
+
     while edges:
         weight, frm, to = heapq.heappop(edges)
         if to not in visited:
             visited.add(to)
             mst.append((frm, to, weight))
-          
+
             for next_to, next_weight in graph[to]:
                 if next_to not in visited:
                     heapq.heappush(edges, (next_weight, to, next_to))
-  
+
     return mst
 
 edges = [(0, 1, 4), (0, 2, 3), (1, 2, 1), (1, 3, 2), (2, 3, 4)]

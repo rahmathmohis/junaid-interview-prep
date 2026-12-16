@@ -33,7 +33,7 @@
 
 ### Users & Activity
 
-```
+```text
 Daily Active Users (DAU):          500 million
 Posts created per day:             50 million     (1 in 10 users posts daily)
 Average post size (text):          ~500 bytes
@@ -49,7 +49,7 @@ Comments per day:                  500 million
 
 ### Storage Estimation
 
-```
+```text
 Text storage per day:
   50M posts × 500 bytes = 25 GB/day
 
@@ -68,7 +68,7 @@ Post metadata (DB) per day:
 
 ### Throughput Estimation
 
-```
+```text
 Post writes:
   50M / 86,400s ≈ 580 writes/sec (avg), ~5,800 writes/sec (peak 10x)
 
@@ -83,7 +83,7 @@ Fan-out writes (push model):
 
 ### Bandwidth Estimation
 
-```
+```text
 Feed reads (text only):
   115,000 reads/sec × 20 posts × 500 bytes = ~1.15 GB/s
 
@@ -98,7 +98,7 @@ Feed reads (with media thumbnails):
 
 ### 3.1 Post Creation
 
-```
+```text
 POST /v1/posts
 Authorization: Bearer <token>
 
@@ -120,7 +120,7 @@ Response 201:
 ```
 
 **Media Upload Flow (separate):**
-```
+```text
 POST /v1/media/upload-url
 → Returns a pre-signed S3 URL
 → Client uploads directly to S3
@@ -129,7 +129,7 @@ POST /v1/media/upload-url
 
 ### 3.2 Feed Retrieval
 
-```
+```text
 GET /v1/feed?cursor=<opaque_cursor>&limit=20&feed_type=home
 Authorization: Bearer <token>
 
@@ -162,7 +162,7 @@ Response 200:
 
 ### 3.3 Like a Post
 
-```
+```text
 POST /v1/posts/{post_id}/likes
 Authorization: Bearer <token>
 
@@ -179,7 +179,7 @@ DELETE /v1/posts/{post_id}/likes
 
 ### 3.4 Comment on a Post
 
-```
+```text
 POST /v1/posts/{post_id}/comments
 Authorization: Bearer <token>
 
@@ -201,7 +201,7 @@ Response 201:
 
 ### 3.5 Follow / Unfollow
 
-```
+```text
 POST   /v1/users/{user_id}/follow    → Follow a user
 DELETE /v1/users/{user_id}/follow    → Unfollow a user
 
@@ -217,7 +217,7 @@ Response 200:
 
 ## 4. High-Level Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                              CLIENTS                                        │
 │              (Mobile App / Web Browser / Third-party API)                   │
@@ -297,7 +297,7 @@ When a user requests their feed, the system:
 2. Queries the Post table for recent posts from each followee
 3. Merges, sorts, and ranks the results in real-time
 
-```
+```text
 User requests feed
        │
        ▼
@@ -331,7 +331,7 @@ When a user creates a post, the system:
 1. Writes the post to the Post table
 2. Asynchronously fans out the post ID to every follower's feed timeline
 
-```
+```text
 User creates post
        │
        ▼
@@ -352,7 +352,7 @@ Feed Service → Read pre-computed feed → Return (fast!)
 ```
 
 **Feed Timeline Table (Cassandra):**
-```
+```text
 feed_timeline:
   user_id    (partition key)
   post_id    (clustering key, DESC)
@@ -383,7 +383,7 @@ Classify users into two tiers:
 - **Regular users** (< 10,000 followers): Use **push model** — fan-out on write
 - **Celebrity users** (≥ 10,000 followers): Use **pull model** — fan-out on read
 
-```
+```text
 User requests feed
        │
        ▼
@@ -512,7 +512,7 @@ CREATE INDEX idx_comments_post ON comments(post_id, created_at DESC);
 ```
 
 #### Feed Timeline Table (Cassandra — for push model)
-```
+```text
 CREATE TABLE feed_timeline (
     user_id    UUID,
     score      DOUBLE,          -- ranking score (higher = more relevant)
@@ -552,7 +552,7 @@ CREATE TABLE feed_timeline (
 ### 7.1 What to Cache
 
 #### Feed Cache (Redis Sorted Sets)
-```
+```text
 Key:   feed:{user_id}
 Type:  Sorted Set
 Score: ranking_score (float)
@@ -567,7 +567,7 @@ Operations:
 ```
 
 #### Post Data Cache (Redis Hash)
-```
+```text
 Key:   post:{post_id}
 Type:  Hash
 TTL:   1 hour
@@ -580,7 +580,7 @@ Invalidation: On post update/delete, on like/comment count change
 ```
 
 #### User Profile Cache (Redis Hash)
-```
+```text
 Key:   user:{user_id}
 Type:  Hash
 TTL:   5 minutes
@@ -593,7 +593,7 @@ Invalidation: On profile update, on follow/unfollow
 ```
 
 #### Follow Graph Cache (Redis Set)
-```
+```text
 Key:   following:{user_id}    → Set of user_ids this user follows
 Key:   followers:{user_id}    → Set of user_ids following this user
 TTL:   30 minutes
@@ -602,7 +602,7 @@ Used by: Fan-out worker to get follower list without DB query
 ```
 
 #### Counter Cache (Redis)
-```
+```text
 Key:   likes:{post_id}        → Integer counter
 Key:   comments:{post_id}     → Integer counter
 
@@ -622,7 +622,7 @@ Strategy: Increment in Redis, async flush to DB every 30 seconds
 
 ### 7.3 Cache Sizing
 
-```
+```text
 Feed cache per user:
   200 post_ids × 16 bytes (UUID) = 3.2 KB/user
 
@@ -654,7 +654,7 @@ Total Redis cluster: ~1-2 TB (distributed across Redis Cluster nodes)
 
 #### Primary Signals
 
-```
+```text
 rank_score = w1 × recency_score
            + w2 × engagement_score
            + w3 × relationship_score
@@ -663,7 +663,7 @@ rank_score = w1 × recency_score
 ```
 
 #### 1. Recency Score
-```
+```text
 recency_score = exp(-λ × age_in_hours)
 
 λ = decay constant (e.g., 0.1 → half-life ≈ 7 hours)
@@ -676,7 +676,7 @@ Examples:
 ```
 
 #### 2. Engagement Score
-```
+```text
 engagement_score = (likes × 1.0 + comments × 2.0 + shares × 3.0)
                    / (1 + age_in_hours)^gravity
 
@@ -689,7 +689,7 @@ Rationale:
 ```
 
 #### 3. Relationship Strength Score
-```
+```text
 relationship_score = f(interaction_history)
 
 Factors:
@@ -704,7 +704,7 @@ Score range: [0.0, 1.0]
 ```
 
 #### 4. Content Affinity Score
-```
+```text
 content_affinity_score = cosine_similarity(
     user_interest_vector,
     post_topic_vector
@@ -717,7 +717,7 @@ Topics: sports, politics, tech, entertainment, food, travel, etc.
 ```
 
 #### 5. Diversity Penalty
-```
+```text
 diversity_penalty = -α × consecutive_posts_from_same_author
 
 Prevents feed from being dominated by one prolific author.
@@ -728,7 +728,7 @@ Prevents feed from being dominated by one prolific author.
 
 ### 8.3 Ranking Pipeline
 
-```
+```text
 1. CANDIDATE GENERATION
    ├── Pull top 500 post_ids from pre-computed feed timeline
    └── Add recent celebrity posts (pull model)
@@ -761,7 +761,7 @@ Prevents feed from being dominated by one prolific author.
 ### 9.1 Sharding Strategy
 
 #### Post Table Sharding
-```
+```text
 Shard key: author_id (hash-based)
 
 Rationale:
@@ -774,7 +774,7 @@ Shard routing: Consistent hashing ring (minimizes resharding impact)
 ```
 
 #### Follow Table Sharding
-```
+```text
 Shard key: follower_id
 
 Rationale:
@@ -787,7 +787,7 @@ Alternative: Dual-write (shard by both follower_id and followee_id)
 ```
 
 #### Feed Timeline Sharding (Cassandra)
-```
+```text
 Partition key: user_id
 
 Cassandra automatically distributes partitions across nodes.
@@ -800,7 +800,7 @@ Hot partition mitigation:
 
 ### 9.2 Read Replicas
 
-```
+```text
 PostgreSQL Setup:
   ┌─────────────────┐
   │  Primary (RW)   │ ← All writes go here
@@ -826,7 +826,7 @@ Replication lag handling:
 
 ### 9.3 CDN for Media
 
-```
+```text
 Media Delivery Architecture:
 
 User uploads image
@@ -853,7 +853,7 @@ CDN Strategy:
 
 ### 9.4 Horizontal Scaling
 
-```
+```text
 Service Scaling:
   ┌─────────────────────────────────────────────────────┐
   │ Service          │ Scaling Strategy                  │
@@ -876,7 +876,7 @@ Kafka Partitioning:
 
 ### 9.5 Rate Limiting
 
-```
+```text
 Limits (per user):
   - Post creation:    10 posts/minute
   - Feed reads:       60 reads/minute
@@ -906,7 +906,7 @@ Implementation:
 
 ### 10.2 Storage Cost of Fan-out on Write
 
-```
+```text
 Problem:
   User with 10M followers posts → 10M rows written to feed_timeline
 
@@ -925,17 +925,17 @@ With mitigations:
   Regular users (< 10K followers): Fan-out on write
   Celebrity users (≥ 10K followers): Fan-out on read (hybrid)
   Inactive users: Skipped from fan-out
-  
+
   Estimated storage reduction: 90%+ vs. naive push model
 ```
 
 ### 10.3 Fan-out Latency vs. Feed Freshness
 
-```
+```text
 Push model fan-out time:
   User with 1M followers:
     1M writes / 100K writes/sec = 10 seconds to complete fan-out
-    
+
   During fan-out, some followers see the post, others don't.
   This is acceptable (eventual consistency).
 
@@ -947,7 +947,7 @@ Mitigation:
 
 ### 10.4 Hot Spots
 
-```
+```text
 Problem: A viral post gets millions of likes/comments simultaneously
          → Hot partition in DB
 
@@ -999,7 +999,7 @@ Solutions:
 
 ### 11.3 Monitoring & Observability
 
-```
+```text
 Key Metrics to Track:
   ├── Feed load latency (p50, p95, p99)
   ├── Fan-out queue depth (Kafka consumer lag)
@@ -1048,7 +1048,7 @@ Alerting Thresholds:
 
 ### 11.5 System Design Summary Card
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │                    NEWS FEED — QUICK REFERENCE                  │
 ├─────────────────────────────────────────────────────────────────┤

@@ -1,4 +1,3 @@
-
 # Behavioral Interview Questions Guide
 
 ## Table of Contents

@@ -41,7 +41,7 @@
 
 ### Traffic Estimation
 
-```
+```text
 Daily Active Users (DAU):          500 million
 Messages sent per user per day:    ~40 messages
 Total messages per day:            500M × 40 = 20 billion messages/day
@@ -51,7 +51,7 @@ Messages per second (peak 3×):     ~700,000 msg/sec
 
 ### Storage Estimation
 
-```
+```text
 Average message size (text):       ~100 bytes (content + metadata)
 Message metadata overhead:         ~50 bytes (IDs, timestamps, status flags)
 Total per message:                 ~150 bytes
@@ -66,7 +66,7 @@ With replication factor 3:         ~9 PB total for text messages
 
 ### Bandwidth Estimation
 
-```
+```text
 Ingress (uploads):
   Text:   231,000 msg/sec × 150 bytes = ~34 MB/s
   Media:  ~2 PB/day / 86,400 = ~23 GB/s peak
@@ -78,7 +78,7 @@ Egress (fan-out, avg 2 recipients per message):
 
 ### Connection Estimation
 
-```
+```text
 Concurrent WebSocket connections:  500M DAU × 60% online at peak = 300M connections
 WebSocket servers needed:          300M / 100K connections per server = 3,000 servers
 ```
@@ -90,7 +90,7 @@ WebSocket servers needed:          300M / 100K connections per server = 3,000 se
 ### REST APIs (for non-real-time operations)
 
 #### Send Message
-```
+```text
 POST /v1/messages
 Authorization: Bearer <JWT>
 
@@ -116,7 +116,7 @@ Response 201:
 ```
 
 #### Get Message History
-```
+```text
 GET /v1/conversations/{conversation_id}/messages
 Authorization: Bearer <JWT>
 Query Params:
@@ -142,7 +142,7 @@ Response 200:
 ```
 
 #### Create Group
-```
+```text
 POST /v1/groups
 Authorization: Bearer <JWT>
 
@@ -166,7 +166,7 @@ Response 201:
 ```
 
 #### Get Online Status
-```
+```text
 GET /v1/users/presence?user_ids=user_1,user_2,user_3
 Authorization: Bearer <JWT>
 
@@ -194,7 +194,7 @@ Response 200:
 
 ### WebSocket Events (Real-time)
 
-```
+```text
 // Client → Server
 { "type": "message.send",    "payload": { "conversation_id": "...", "content": "..." } }
 { "type": "message.read",    "payload": { "message_id": "...", "conversation_id": "..." } }
@@ -214,7 +214,7 @@ Response 200:
 
 ## 4. High-Level Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────────────┐
 │                              CLIENT LAYER                                        │
 │   ┌──────────────┐    ┌──────────────┐    ┌──────────────┐                      │
@@ -307,7 +307,7 @@ Response 200:
 ### Connection Management
 
 **WebSocket Lifecycle:**
-```
+```text
 1. Client initiates HTTP GET with Upgrade: websocket header
 2. Server responds 101 Switching Protocols
 3. Persistent TCP connection established
@@ -318,7 +318,7 @@ Response 200:
 ```
 
 **Connection Registry (Redis):**
-```
+```text
 Key:   "ws:user:{user_id}"
 Value: { "server_id": "ws-server-42", "connection_id": "conn_xyz", "connected_at": timestamp }
 TTL:   90 seconds (refreshed by heartbeat every 30s)
@@ -339,7 +339,7 @@ TTL:   90 seconds (refreshed by heartbeat every 30s)
 
 ### Step-by-Step: Sender → Server → Receiver
 
-```
+```text
 ONLINE RECEIVER FLOW:
 ─────────────────────
 
@@ -382,7 +382,7 @@ ONLINE RECEIVER FLOW:
 
 ### Message Acknowledgment States
 
-```
+```text
 CLIENT_SENT ──► SENT ──► DELIVERED ──► READ
     │             │           │           │
   (local)    (server       (recipient  (recipient
@@ -399,7 +399,7 @@ CLIENT_SENT ──► SENT ──► DELIVERED ──► READ
 
 ### Offline Message Delivery
 
-```
+```text
 OFFLINE RECEIVER FLOW:
 ──────────────────────
 
@@ -571,7 +571,7 @@ CREATE TABLE contacts (
 - **Compact:** 64-bit integer (8 bytes) vs 128-bit UUID (16 bytes)
 - **Embeds timestamp:** Can extract creation time from ID without DB lookup
 
-```
+```text
 Snowflake ID Structure (64 bits):
 ┌─────────────────────────────────────────────────────────────────┐
 │ 0 │     41 bits timestamp      │ 10 bits machine │ 12 bits seq  │
@@ -598,7 +598,7 @@ type SnowflakeGenerator struct {
 func (s *SnowflakeGenerator) NextID() int64 {
     s.mu.Lock()
     defer s.mu.Unlock()
-    
+
     now := time.Now().UnixMilli() - s.epoch
     if now == s.lastTime {
         s.sequence = (s.sequence + 1) & 0xFFF  // 12-bit mask
@@ -612,7 +612,7 @@ func (s *SnowflakeGenerator) NextID() int64 {
         s.sequence = 0
     }
     s.lastTime = now
-    
+
     return (now << 22) | (s.machineID << 12) | s.sequence
 }
 ```
@@ -624,7 +624,7 @@ func (s *SnowflakeGenerator) NextID() int64 {
 ### How to Track Online/Offline Status
 
 **Architecture:**
-```
+```text
 Client ──heartbeat──► WebSocket Server ──update──► Redis Cluster
                                                         │
                                                         ▼
@@ -641,7 +641,7 @@ Other Clients ◄──presence event── WebSocket Server ◄── Presence 
 
 ### Heartbeat Mechanism
 
-```
+```text
 Timeline:
 ─────────────────────────────────────────────────────────────────
 Client:  ──ping──────────────────ping──────────────────ping──────
@@ -662,7 +662,7 @@ class HeartbeatManager {
         this.timer = null;
         this.missedPongs = 0;
     }
-    
+
     start() {
         this.timer = setInterval(() => {
             if (this.missedPongs >= 3) {
@@ -673,7 +673,7 @@ class HeartbeatManager {
             this.missedPongs++;
         }, this.interval);
     }
-    
+
     onPong() {
         this.missedPongs = 0;  // Reset on pong received
     }
@@ -682,7 +682,7 @@ class HeartbeatManager {
 
 ### Redis for Presence Data
 
-```
+```text
 Data Structures:
 
 1. User Presence Hash:
@@ -728,7 +728,7 @@ Presence Update Flow:
 
 ### APNs (Apple Push Notification Service) & FCM (Firebase Cloud Messaging)
 
-```
+```text
 Architecture:
 ─────────────────────────────────────────────────────────────────
 
@@ -795,7 +795,7 @@ Notification Service (Node.js)
 
 ### When to Send Push vs WebSocket
 
-```
+```text
 Decision Logic:
 ───────────────────────────────────────────────────────────────
 
@@ -849,7 +849,7 @@ Special Cases:
 
 **Solution: Shared State via Redis + Kafka**
 
-```
+```text
 Scaling Approach:
 ─────────────────────────────────────────────────────────────────
 
@@ -866,13 +866,13 @@ Scaling Approach:
 
 3. CROSS-SERVER MESSAGE ROUTING:
    Server A has Alice's connection, Server B has Bob's connection
-   
+
    Option A - Kafka Fan-out (preferred):
    Alice's message → Kafka → Server B consumes → delivers to Bob
-   
+
    Option B - Direct gRPC:
    Server A looks up Bob's server in Redis → gRPC call to Server B → delivers to Bob
-   
+
    Kafka preferred: decoupled, durable, handles server failures gracefully
 
 4. GRACEFUL SHUTDOWN:
@@ -886,7 +886,7 @@ Scaling Approach:
 
 **Challenge:** A message to a 1,000-member group requires 999 deliveries. At scale, this is expensive.
 
-```
+```text
 Fan-out Strategies:
 ─────────────────────────────────────────────────────────────────
 
@@ -922,7 +922,7 @@ OPTIMIZATION — Batch Fan-out:
 
 ### Sharding Strategy
 
-```
+```text
 CASSANDRA SHARDING:
 ───────────────────
 - Partition key: conversation_id (UUID)
@@ -961,7 +961,7 @@ REDIS CLUSTER:
 
 **Problem:** In a distributed system, ensuring total message ordering across all clients is expensive.
 
-```
+```text
 Ordering Guarantees:
 ─────────────────────────────────────────────────────────────────
 
@@ -1003,7 +1003,7 @@ CLIENT-SIDE REORDERING:
 ### End-to-End Encryption (E2EE) Impact
 
 **E2EE Architecture (Signal Protocol):**
-```
+```text
 Alice's Device                    Server                    Bob's Device
 ─────────────────────────────────────────────────────────────────────────
 Generate key pair                                          Generate key pair
@@ -1030,7 +1030,7 @@ Send ciphertext ─────────────────► Store cip
 | **Spam detection** | Cannot analyze content | Rate limiting, behavioral signals |
 
 **E2EE Trade-off Decision:**
-```
+```text
 WhatsApp approach: E2EE by default for 1-on-1 and groups
 Slack approach: No E2EE (enterprise compliance, search, moderation)
 Signal approach: E2EE everything, no server-side features
@@ -1123,7 +1123,7 @@ For this design:
 
 ### Key Numbers to Remember
 
-```
+```text
 Metric                          Value
 ─────────────────────────────────────────────────────────────────
 WebSocket connections/server    100,000

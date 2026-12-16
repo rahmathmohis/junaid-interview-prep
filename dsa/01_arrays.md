@@ -12,7 +12,7 @@ In Python, `list` is a dynamic array (resizable). For fixed-type arrays, use `ar
 
 ### Memory Layout
 
-```
+```text
 Index:  0    1    2    3    4
 Value: [10] [20] [30] [40] [50]
 Addr:  100  104  108  112  116   (4 bytes each for int32)
@@ -120,7 +120,7 @@ def range_sum_query(arr, queries):
     prefix = [0] * (n + 1)
     for i in range(n):
         prefix[i + 1] = prefix[i] + arr[i]
-    
+
     results = []
     for l, r in queries:  # inclusive [l, r]
         results.append(prefix[r + 1] - prefix[l])

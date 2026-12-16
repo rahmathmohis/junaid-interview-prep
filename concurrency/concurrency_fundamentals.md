@@ -216,12 +216,12 @@ asyncio.run(main())
 # asyncio primitives
 async def producer_consumer():
     queue = asyncio.Queue(maxsize=5)
-    
+
     async def producer():
         for i in range(10):
             await queue.put(i)
             print(f"Produced {i}")
-    
+
     async def consumer():
         while True:
             item = await queue.get()
@@ -229,7 +229,7 @@ async def producer_consumer():
             queue.task_done()
             if item == 9:
                 break
-    
+
     await asyncio.gather(producer(), consumer())
 
 asyncio.run(producer_consumer())
@@ -322,12 +322,12 @@ class AtomicCounter:
     def __init__(self):
         self._value = 0
         self._lock = Lock()
-    
+
     def increment(self):
         with self._lock:
             self._value += 1
             return self._value
-    
+
     @property
     def value(self):
         with self._lock:

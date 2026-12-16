@@ -96,7 +96,7 @@ def knapsack(weights, values, capacity):
     """
     n = len(weights)
     dp = [[0] * (capacity + 1) for _ in range(n + 1)]
-    
+
     for i in range(1, n + 1):
         for w in range(capacity + 1):
             # Don't take item i
@@ -104,7 +104,7 @@ def knapsack(weights, values, capacity):
             # Take item i (if it fits)
             if weights[i-1] <= w:
                 dp[i][w] = max(dp[i][w], dp[i-1][w - weights[i-1]] + values[i-1])
-    
+
     return dp[n][capacity]
 
 # Space-optimized: O(capacity) space
@@ -131,14 +131,14 @@ def lcs(s1, s2):
     """
     m, n = len(s1), len(s2)
     dp = [[0] * (n + 1) for _ in range(m + 1)]
-    
+
     for i in range(1, m + 1):
         for j in range(1, n + 1):
             if s1[i-1] == s2[j-1]:
                 dp[i][j] = dp[i-1][j-1] + 1
             else:
                 dp[i][j] = max(dp[i-1][j], dp[i][j-1])
-    
+
     return dp[m][n]
 
 # Test
@@ -156,12 +156,12 @@ def lis(arr):
         return 0
     n = len(arr)
     dp = [1] * n  # Each element is LIS of length 1
-    
+
     for i in range(1, n):
         for j in range(i):
             if arr[j] < arr[i]:
                 dp[i] = max(dp[i], dp[j] + 1)
-    
+
     return max(dp)
 
 # O(n log n) version using binary search
@@ -191,11 +191,11 @@ def coin_change(coins, amount):
     """
     dp = [float('inf')] * (amount + 1)
     dp[0] = 0
-    
+
     for coin in coins:
         for x in range(coin, amount + 1):
             dp[x] = min(dp[x], dp[x - coin] + 1)
-    
+
     return dp[amount] if dp[amount] != float('inf') else -1
 
 # Test
@@ -213,11 +213,11 @@ def edit_distance(word1, word2):
     """
     m, n = len(word1), len(word2)
     dp = [[0] * (n + 1) for _ in range(m + 1)]
-    
+
     # Base cases
     for i in range(m + 1): dp[i][0] = i  # Delete all chars
     for j in range(n + 1): dp[0][j] = j  # Insert all chars
-    
+
     for i in range(1, m + 1):
         for j in range(1, n + 1):
             if word1[i-1] == word2[j-1]:
@@ -228,7 +228,7 @@ def edit_distance(word1, word2):
                     dp[i][j-1],    # Insert into word1
                     dp[i-1][j-1]   # Replace
                 )
-    
+
     return dp[m][n]
 
 # Test
@@ -245,7 +245,7 @@ def rob(nums):
     """
     if not nums: return 0
     if len(nums) == 1: return nums[0]
-    
+
     prev2, prev1 = 0, 0
     for num in nums:
         curr = max(prev1, prev2 + num)

@@ -176,7 +176,7 @@ print(platform.system())  # Windows/Linux/Darwin
 class Dog:
     def __init__(self, name):
         self.name = name
-    
+
     def bark(self):
         return f"{self.name} says woof!"
 ```
@@ -577,8 +577,6 @@ Mutable objects can be changed in-place; immutable objects create new objects on
 
 ---
 
-
-
 ### Q8. Pass by Reference or Value? 🟢
 
 **Definition:**
@@ -843,11 +841,11 @@ x = "global"
 
 def outer():
     x = "enclosing"
-    
+
     def inner():
         x = "local"
         print(x)  # local
-    
+
     inner()
     print(x)  # enclosing
 
@@ -862,11 +860,11 @@ print(len([1, 2, 3]))  # len is built-in function
 ```python
 def outer():
     x = 10
-    
+
     def inner():
         nonlocal x  # Refers to enclosing scope's x
         x = 20
-    
+
     inner()
     print(x)  # 20 - modified by inner()
 
@@ -1356,8 +1354,6 @@ Decorators provide elegant way to modify function behavior using @syntax, common
 
 ---
 
-
-
 ## INTERMEDIATE LEVEL QUESTIONS (CONTINUED)
 
 ### Q23. Iterators and Iterables 🟡
@@ -1385,10 +1381,10 @@ class Counter:
     def __init__(self, start, end):
         self.current = start
         self.end = end
-    
+
     def __iter__(self):
         return self
-    
+
     def __next__(self):
         if self.current > self.end:
             raise StopIteration
@@ -1423,11 +1419,11 @@ with open('file.txt', 'r') as f:
 class DatabaseConnection:
     def __init__(self, db_name):
         self.db_name = db_name
-    
+
     def __enter__(self):
         print(f"Connecting to {self.db_name}")
         return self
-    
+
     def __exit__(self, exc_type, exc_val, exc_tb):
         print(f"Closing {self.db_name}")
         return False
@@ -1466,7 +1462,7 @@ class MyClass:
     def __new__(cls, *args):
         print("__new__ called")
         return super().__new__(cls)
-    
+
     def __init__(self, value):
         print("__init__ called")
         self.value = value
@@ -1478,7 +1474,7 @@ obj = MyClass(10)
 # Singleton using __new__
 class Singleton:
     _instance = None
-    
+
     def __new__(cls):
         if cls._instance is None:
             cls._instance = super().__new__(cls)
@@ -1709,11 +1705,11 @@ x = "global x"
 
 def outer():
     x = "enclosing x"
-    
+
     def inner():
         x = "local x"
         print(f"Inner: {x}")  # local x
-    
+
     inner()
     print(f"Outer: {x}")  # enclosing x
 
@@ -1733,11 +1729,11 @@ print(count)  # 1
 # nonlocal keyword
 def outer():
     x = 10
-    
+
     def inner():
         nonlocal x
         x = 20
-    
+
     inner()
     print(x)  # 20
 
@@ -1834,10 +1830,10 @@ class Person:
     def __init__(self, name, age):
         self.name = name
         self.age = age
-    
+
     def __str__(self):
         return f"{self.name}, {self.age} years old"
-    
+
     def __repr__(self):
         return f"Person('{self.name}', {self.age})"
 
@@ -1856,7 +1852,7 @@ class Point:
     def __init__(self, x, y):
         self.x = x
         self.y = y
-    
+
     def __repr__(self):
         return f"Point({self.x}, {self.y})"
 
@@ -2123,7 +2119,7 @@ async def main():
     await fetch_data(1, 1)
     await fetch_data(2, 1)
     # Takes 2 seconds
-    
+
     # Concurrent (fast)
     task1 = asyncio.create_task(fetch_data(1, 1))
     task2 = asyncio.create_task(fetch_data(2, 1))
@@ -2276,7 +2272,6 @@ print(combined['language'])  # 'en' (default)
 
 ---
 
-
 ---
 
 ## ADVANCED LEVEL QUESTIONS
@@ -2305,7 +2300,7 @@ class Meta(type):
         # Add a class attribute automatically
         dct['created_by'] = 'Meta'
         return super().__new__(cls, name, bases, dct)
-    
+
     def __call__(cls, *args, **kwargs):
         print(f"Creating instance of {cls.__name__}")
         return super().__call__(*args, **kwargs)
@@ -2319,7 +2314,7 @@ print(obj.created_by)  # Meta
 # Singleton using metaclass
 class Singleton(type):
     _instances = {}
-    
+
     def __call__(cls, *args, **kwargs):
         if cls not in cls._instances:
             cls._instances[cls] = super().__call__(*args, **kwargs)
@@ -2350,15 +2345,15 @@ class Validator:
     def __init__(self, min_value=None, max_value=None):
         self.min_value = min_value
         self.max_value = max_value
-    
+
     def __set_name__(self, owner, name):
         self.name = f"_{name}"
-    
+
     def __get__(self, obj, objtype=None):
         if obj is None:
             return self
         return getattr(obj, self.name)
-    
+
     def __set__(self, obj, value):
         if self.min_value is not None and value < self.min_value:
             raise ValueError(f"Value must be >= {self.min_value}")
@@ -2368,7 +2363,7 @@ class Validator:
 
 class Person:
     age = Validator(min_value=0, max_value=120)
-    
+
     def __init__(self, age):
         self.age = age
 
@@ -2381,11 +2376,11 @@ print(p.age)  # 25
 class Temperature:
     def __init__(self, celsius):
         self._celsius = celsius
-    
+
     @property
     def celsius(self):
         return self._celsius
-    
+
     @celsius.setter
     def celsius(self, value):
         if value < -273.15:
@@ -2411,11 +2406,11 @@ class Shape(ABC):
     @abstractmethod
     def area(self):
         pass
-    
+
     @abstractmethod
     def perimeter(self):
         pass
-    
+
     def description(self):
         return f"Shape with area {self.area()}"
 
@@ -2426,10 +2421,10 @@ class Rectangle(Shape):
     def __init__(self, width, height):
         self.width = width
         self.height = height
-    
+
     def area(self):
         return self.width * self.height
-    
+
     def perimeter(self):
         return 2 * (self.width + self.height)
 
@@ -2559,10 +2554,10 @@ T = TypeVar('T')
 class Stack(Generic[T]):
     def __init__(self):
         self.items: List[T] = []
-    
+
     def push(self, item: T) -> None:
         self.items.append(item)
-    
+
     def pop(self) -> T:
         return self.items.pop()
 
@@ -2590,17 +2585,17 @@ class DatabaseConnection:
     def __init__(self, db_name):
         self.db_name = db_name
         self.connection = None
-    
+
     def __enter__(self):
         print(f"Connecting to {self.db_name}...")
         # Simulate connection
         self.connection = f"Connection to {self.db_name}"
         return self.connection
-    
+
     def __exit__(self, exc_type, exc_val, exc_tb):
         print(f"Closing connection to {self.db_name}...")
         self.connection = None
-        
+
         # Handle exceptions
         if exc_type is not None:
             print(f"Exception occurred: {exc_val}")
@@ -2639,12 +2634,12 @@ class TransactionManager:
     def __init__(self, db_connection):
         self.db = db_connection
         self.transaction_id = None
-    
+
     def __enter__(self):
         print("Starting transaction...")
         self.transaction_id = "TXN-12345"
         return self.transaction_id
-    
+
     def __exit__(self, exc_type, exc_val, exc_tb):
         if exc_type is None:
             print(f"Committing transaction {self.transaction_id}")
@@ -2668,7 +2663,7 @@ with DatabaseConnection("db1") as conn1, DatabaseConnection("db2") as conn2:
 class SuppressError:
     def __enter__(self):
         return self
-    
+
     def __exit__(self, exc_type, exc_val, exc_tb):
         if exc_type == ValueError:
             print("Suppressing ValueError")
@@ -2725,7 +2720,7 @@ p1.email = "alice@example.com"  # Can add new attributes
 # With __slots__
 class PersonSlots:
     __slots__ = ['name', 'age']
-    
+
     def __init__(self, name, age):
         self.name = name
         self.age = age
@@ -2742,7 +2737,7 @@ print(sys.getsizeof(p2))  # ~64 bytes
 # __slots__ with inheritance
 class Employee(PersonSlots):
     __slots__ = ['employee_id']
-    
+
     def __init__(self, name, age, emp_id):
         super().__init__(name, age)
         self.employee_id = emp_id
@@ -2766,7 +2761,7 @@ import gc
 class MyClass:
     def __init__(self, name):
         self.name = name
-    
+
     def __repr__(self):
         return f"MyClass({self.name})"
 
@@ -2797,14 +2792,14 @@ print('key' in cache)  # False
 class DataManager:
     def __init__(self):
         self.cache = weakref.WeakValueDictionary()
-    
+
     def get_data(self, key):
         if key in self.cache:
             return self.cache[key]
         data = self.load_data(key)  # Expensive operation
         self.cache[key] = data
         return data
-    
+
     def load_data(self, key):
         return MyClass(f"data_{key}")
 ```
@@ -3012,10 +3007,10 @@ class PersonOld:
     def __init__(self, name, age):
         self.name = name
         self.age = age
-    
+
     def __repr__(self):
         return f"Person(name={self.name}, age={self.age})"
-    
+
     def __eq__(self, other):
         return self.name == other.name and self.age == other.age
 
@@ -3056,7 +3051,7 @@ class Rectangle:
     width: float
     height: float
     area: float = field(init=False)
-    
+
     def __post_init__(self):
         self.area = self.width * self.height
 
@@ -3233,7 +3228,7 @@ Common solutions to recurring software design problems.
 # 1. Singleton
 class Singleton:
     _instance = None
-    
+
     def __new__(cls):
         if cls._instance is None:
             cls._instance = super().__new__(cls)
@@ -3253,10 +3248,10 @@ class AnimalFactory:
 class Subject:
     def __init__(self):
         self._observers = []
-    
+
     def attach(self, observer):
         self._observers.append(observer)
-    
+
     def notify(self, message):
         for observer in self._observers:
             observer.update(message)
@@ -3277,7 +3272,7 @@ class QuickSort(SortStrategy):
 class Context:
     def __init__(self, strategy):
         self.strategy = strategy
-    
+
     def execute(self, data):
         return self.strategy.sort(data)
 
@@ -3289,7 +3284,7 @@ class Coffee:
 class MilkDecorator:
     def __init__(self, coffee):
         self.coffee = coffee
-    
+
     def cost(self):
         return self.coffee.cost() + 2
 
@@ -3303,26 +3298,26 @@ class Pizza:
         self.size = None
         self.cheese = False
         self.pepperoni = False
-    
+
     def __str__(self):
         return f"Pizza(size={self.size}, cheese={self.cheese}, pepperoni={self.pepperoni})"
 
 class PizzaBuilder:
     def __init__(self):
         self.pizza = Pizza()
-    
+
     def set_size(self, size):
         self.pizza.size = size
         return self
-    
+
     def add_cheese(self):
         self.pizza.cheese = True
         return self
-    
+
     def add_pepperoni(self):
         self.pizza.pepperoni = True
         return self
-    
+
     def build(self):
         return self.pizza
 
@@ -3334,7 +3329,6 @@ print(pizza)
 Design patterns solve common problems. Know Singleton, Factory, Observer, Strategy, Decorator, Builder for interviews.
 
 ---
-
 
 ---
 

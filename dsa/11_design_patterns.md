@@ -24,7 +24,7 @@ import threading
 class DatabaseConnection:
     _instance = None
     _lock = threading.Lock()
-    
+
     def __new__(cls):
         if cls._instance is None:
             with cls._lock:
@@ -32,7 +32,7 @@ class DatabaseConnection:
                     cls._instance = super().__new__(cls)
                     cls._instance._initialized = False
         return cls._instance
-    
+
     def __init__(self):
         if not self._initialized:
             self.connection = "Connected to DB"
@@ -114,27 +114,27 @@ class QueryBuilder:
         self._columns = ["*"]
         self._limit = None
         self._order_by = None
-    
+
     def from_table(self, table: str) -> "QueryBuilder":
         self._table = table
         return self  # Return self for chaining
-    
+
     def select(self, *columns) -> "QueryBuilder":
         self._columns = list(columns)
         return self
-    
+
     def where(self, condition: str) -> "QueryBuilder":
         self._conditions.append(condition)
         return self
-    
+
     def order_by(self, column: str, direction: str = "ASC") -> "QueryBuilder":
         self._order_by = f"{column} {direction}"
         return self
-    
+
     def limit(self, n: int) -> "QueryBuilder":
         self._limit = n
         return self
-    
+
     def build(self) -> str:
         query = f"SELECT {', '.join(self._columns)} FROM {self._table}"
         if self._conditions:
@@ -210,7 +210,7 @@ class RateLimiter:
         self.max_calls = max_calls
         self.period = period
         self.calls = []
-    
+
     def __call__(self, func):
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
@@ -250,7 +250,7 @@ class PaymentProcessor(ABC):
 class LegacyPaymentAdapter(PaymentProcessor):
     def __init__(self, legacy_system: LegacyPaymentSystem):
         self._legacy = legacy_system
-    
+
     def process(self, amount_dollars: float, card: dict) -> bool:
         amount_cents = int(amount_dollars * 100)
         return self._legacy.make_payment(amount_cents, card["number"])
@@ -270,22 +270,22 @@ Provides a surrogate or placeholder for another object to control access.
 ```python
 class DatabaseProxy:
     """Lazy initialization + access control proxy."""
-    
+
     def __init__(self, user_role: str):
         self._db = None
         self._user_role = user_role
-    
+
     def _get_db(self):
         if self._db is None:
             print("Initializing database connection...")
             self._db = RealDatabase()
         return self._db
-    
+
     def query(self, sql: str):
         if self._user_role == "guest":
             raise PermissionError("Guests cannot query the database")
         return self._get_db().query(sql)
-    
+
     def execute(self, sql: str):
         if self._user_role not in ("admin", "writer"):
             raise PermissionError("Insufficient permissions")
@@ -305,17 +305,17 @@ from typing import List, Callable
 
 class EventEmitter:
     """Generic observer/event system."""
-    
+
     def __init__(self):
         self._listeners: dict[str, List[Callable]] = {}
-    
+
     def on(self, event: str, callback: Callable) -> None:
         self._listeners.setdefault(event, []).append(callback)
-    
+
     def off(self, event: str, callback: Callable) -> None:
         if event in self._listeners:
             self._listeners[event].remove(callback)
-    
+
     def emit(self, event: str, *args, **kwargs) -> None:
         for callback in self._listeners.get(event, []):
             callback(*args, **kwargs)
@@ -367,7 +367,7 @@ class MergeSort(SortStrategy):
         left = self.sort(data[:mid])
         right = self.sort(data[mid:])
         return self._merge(left, right)
-    
+
     def _merge(self, left, right):
         result = []
         i = j = 0
@@ -381,10 +381,10 @@ class MergeSort(SortStrategy):
 class Sorter:
     def __init__(self, strategy: SortStrategy):
         self._strategy = strategy
-    
+
     def set_strategy(self, strategy: SortStrategy):
         self._strategy = strategy
-    
+
     def sort(self, data: list) -> list:
         return self._strategy.sort(data)
 
@@ -410,7 +410,7 @@ class Command(ABC):
     @abstractmethod
     def execute(self) -> None:
         pass
-    
+
     @abstractmethod
     def undo(self) -> None:
         pass
@@ -418,10 +418,10 @@ class Command(ABC):
 class TextEditor:
     def __init__(self):
         self.text = ""
-    
+
     def insert(self, text: str, position: int) -> None:
         self.text = self.text[:position] + text + self.text[position:]
-    
+
     def delete(self, position: int, length: int) -> None:
         self.text = self.text[:position] + self.text[position + length:]
 
@@ -430,21 +430,21 @@ class InsertCommand(Command):
         self._editor = editor
         self._text = text
         self._position = position
-    
+
     def execute(self) -> None:
         self._editor.insert(self._text, self._position)
-    
+
     def undo(self) -> None:
         self._editor.delete(self._position, len(self._text))
 
 class CommandHistory:
     def __init__(self):
         self._history: List[Command] = []
-    
+
     def execute(self, command: Command) -> None:
         command.execute()
         self._history.append(command)
-    
+
     def undo(self) -> None:
         if self._history:
             self._history.pop().undo()

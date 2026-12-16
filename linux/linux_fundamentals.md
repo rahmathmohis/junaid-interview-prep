@@ -27,7 +27,7 @@ A **process** is a running instance of a program. The OS assigns each process a 
 
 ### Process States
 
-```
+```text
 NEW → READY → RUNNING → WAITING → TERMINATED
                   ↑          |
                   └──────────┘  (I/O complete)
@@ -124,7 +124,7 @@ cat /proc/loadavg         # System load averages
 
 Each process gets its own **virtual address space** (typically 4GB on 32-bit, 128TB on 64-bit). The OS maps virtual addresses to physical RAM via **page tables**.
 
-```
+```text
 Virtual Address Space (per process):
 ┌─────────────────┐ High address
 │   Kernel Space  │
@@ -275,7 +275,7 @@ uptime                    # Shows 1, 5, 15 min load averages
 
 ### Linux File System Hierarchy
 
-```
+```text
 /                   Root
 ├── bin/            Essential binaries (ls, cp, mv)
 ├── sbin/           System binaries (fdisk, ifconfig)
@@ -341,7 +341,7 @@ df -i                     # Check inode usage
 
 ### Permission Model
 
-```
+```text
 -rwxr-xr--  1  owner  group  size  date  filename
 │└──┴──┴──┘
 │  u   g   o

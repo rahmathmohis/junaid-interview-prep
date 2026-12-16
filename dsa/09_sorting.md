@@ -45,7 +45,7 @@ def merge_sort(arr):
     """
     if len(arr) <= 1:
         return arr
-    
+
     mid = len(arr) // 2
     left = merge_sort(arr[:mid])
     right = merge_sort(arr[mid:])
@@ -125,16 +125,16 @@ def heap_sort(arr):
     Uses max-heap.
     """
     n = len(arr)
-    
+
     # Build max-heap
     for i in range(n // 2 - 1, -1, -1):
         heapify(arr, n, i)
-    
+
     # Extract elements one by one
     for i in range(n - 1, 0, -1):
         arr[0], arr[i] = arr[i], arr[0]  # Move max to end
         heapify(arr, i, 0)
-    
+
     return arr
 
 def heapify(arr, n, i):
@@ -142,12 +142,12 @@ def heapify(arr, n, i):
     largest = i
     left = 2 * i + 1
     right = 2 * i + 2
-    
+
     if left < n and arr[left] > arr[largest]:
         largest = left
     if right < n and arr[right] > arr[largest]:
         largest = right
-    
+
     if largest != i:
         arr[i], arr[largest] = arr[largest], arr[i]
         heapify(arr, n, largest)
@@ -169,20 +169,20 @@ def counting_sort(arr, max_val=None):
         return arr
     if max_val is None:
         max_val = max(arr)
-    
+
     count = [0] * (max_val + 1)
     for num in arr:
         count[num] += 1
-    
+
     # Cumulative count for stability
     for i in range(1, len(count)):
         count[i] += count[i-1]
-    
+
     output = [0] * len(arr)
     for num in reversed(arr):  # Reverse for stability
         output[count[num] - 1] = num
         count[num] -= 1
-    
+
     return output
 
 # Test

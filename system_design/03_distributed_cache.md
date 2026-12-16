@@ -1,7 +1,7 @@
 # System Design: Distributed Cache
 
-> **Interview Difficulty:** FAANG Senior/Staff Level  
-> **Related Systems:** Redis, Memcached, Apache Ignite, Hazelcast, Amazon ElastiCache  
+> **Interview Difficulty:** FAANG Senior/Staff Level
+> **Related Systems:** Redis, Memcached, Apache Ignite, Hazelcast, Amazon ElastiCache
 > **Key Themes:** Consistency, Availability, Partition Tolerance, Performance
 
 ---
@@ -47,7 +47,7 @@
 
 ### QPS Calculation
 
-```
+```text
 Total reads/day  = 100M × 50  = 5,000,000,000 (5B)
 Total writes/day = 100M × 10  = 1,000,000,000 (1B)
 
@@ -57,7 +57,7 @@ Write QPS = 1B / 86,400 ≈ 11,574 QPS  → peak ~3× = ~35,000 QPS
 
 ### Memory Estimation
 
-```
+```text
 Active working set = 100M users × 10 hot keys × 1 KB = 1 TB
 
 With 20% overhead (metadata, pointers, hash table):
@@ -81,7 +81,7 @@ Node sizing (128 GB RAM per node):
 
 ### Bandwidth Estimation
 
-```
+```text
 Read bandwidth  = 175,000 QPS × 1 KB = 175 MB/s
 Write bandwidth = 35,000 QPS  × 1 KB = 35 MB/s
 Total bandwidth ≈ 210 MB/s → well within 10 Gbps NIC capacity
@@ -93,7 +93,7 @@ Total bandwidth ≈ 210 MB/s → well within 10 Gbps NIC capacity
 
 ### Cache Hit vs. Cache Miss
 
-```
+```text
 Client Request
       │
       ▼
@@ -117,7 +117,7 @@ Client Request
 
 #### 1. Cache-Aside (Lazy Loading) ⭐ Most Common
 
-```
+```text
 Application Logic:
   1. Check cache for key
   2. If MISS → query database
@@ -148,7 +148,7 @@ Pseudocode:
 
 #### 2. Read-Through
 
-```
+```text
 Application Logic:
   1. Always read from cache
   2. Cache automatically fetches from DB on miss
@@ -173,7 +173,7 @@ Application → Cache → (on miss) → DB → Cache → Application
 
 #### 3. Write-Through
 
-```
+```text
 Application Logic:
   1. Write to cache AND database synchronously
   2. Both writes must succeed (or rollback)
@@ -202,7 +202,7 @@ Pseudocode:
 
 #### 4. Write-Behind (Write-Back)
 
-```
+```text
 Application Logic:
   1. Write to cache immediately (fast acknowledgment)
   2. Asynchronously flush to database in batches
@@ -251,7 +251,7 @@ When the cache reaches its memory limit, it must evict entries to make room for 
 **Concept:** Evict the entry that was accessed least recently.
 
 **Implementation:**
-```
+```text
 Data Structure: HashMap + Doubly Linked List
 
 HashMap: key → node pointer (O(1) lookup)
@@ -272,14 +272,14 @@ Time: O(1) for all operations
 ```
 
 **Visual:**
-```
+```text
 Most Recent ←──────────────────────────────→ Least Recent
 [key5] ↔ [key2] ↔ [key8] ↔ [key1] ↔ [key3]
                                               ↑ evict this
 ```
 
-**Pros:** Simple, intuitive, works well for temporal locality  
-**Cons:** Doesn't account for frequency; a one-time scan can evict hot data  
+**Pros:** Simple, intuitive, works well for temporal locality
+**Cons:** Doesn't account for frequency; a one-time scan can evict hot data
 **When to use:** General-purpose caching, session stores, web page caches
 
 ---
@@ -289,7 +289,7 @@ Most Recent ←─────────────────────�
 **Concept:** Evict the entry that has been accessed the fewest times.
 
 **Implementation:**
-```
+```text
 Data Structures:
   - HashMap<key, (value, freq)>
   - HashMap<freq, LinkedHashSet<key>>  (frequency buckets)
@@ -309,8 +309,8 @@ SET(key, value):
 Time: O(1) amortized for all operations
 ```
 
-**Pros:** Better for skewed access patterns; protects truly hot data  
-**Cons:** New items are vulnerable to early eviction; frequency counts can become stale (historical bias)  
+**Pros:** Better for skewed access patterns; protects truly hot data
+**Cons:** New items are vulnerable to early eviction; frequency counts can become stale (historical bias)
 **When to use:** Content delivery (popular articles/videos), recommendation caches, DNS caches
 
 ---
@@ -320,7 +320,7 @@ Time: O(1) amortized for all operations
 **Concept:** Evict the entry that was inserted first, regardless of access pattern.
 
 **Implementation:**
-```
+```text
 Data Structure: Queue (circular buffer or linked list) + HashMap
 
 SET: enqueue new entry
@@ -328,8 +328,8 @@ GET: no reordering
 EVICT: dequeue oldest entry
 ```
 
-**Pros:** Simple, predictable, low overhead  
-**Cons:** Ignores access patterns entirely; poor hit ratio for most workloads  
+**Pros:** Simple, predictable, low overhead
+**Cons:** Ignores access patterns entirely; poor hit ratio for most workloads
 **When to use:** Simple rate limiting, request deduplication, when insertion order matters
 
 ---
@@ -341,7 +341,7 @@ EVICT: dequeue oldest entry
 **Implementation Strategies:**
 
 1. **Lazy Expiration:** Check TTL only on access; expired entries linger until accessed
-   ```
+   ```text
    GET(key):
      if current_time > entry.expiry_time:
        delete(key)
@@ -350,7 +350,7 @@ EVICT: dequeue oldest entry
    ```
 
 2. **Active Expiration:** Background thread periodically scans and removes expired keys
-   ```
+   ```text
    // Redis approach: sample 20 random keys every 100ms
    // If >25% are expired, repeat immediately
    background_thread:
@@ -362,7 +362,7 @@ EVICT: dequeue oldest entry
    ```
 
 3. **Expiry Heap:** Min-heap ordered by expiry time for precise expiration
-   ```
+   ```text
    Min-Heap: [(expiry_time, key), ...]
    Background thread: pop entries where expiry_time <= now
    ```
@@ -396,16 +396,16 @@ class DistributedCache:
     def get(self, key: str) -> Optional[bytes]:
         """
         Retrieve the value for a key.
-        
+
         Args:
             key: Cache key (max 512 bytes recommended)
-        
+
         Returns:
             Value as bytes, or None if key doesn't exist or is expired
-        
+
         Raises:
             CacheConnectionError: If unable to reach cache cluster
-        
+
         Time Complexity: O(1)
         Example:
             value = cache.get("user:123:profile")
@@ -414,15 +414,15 @@ class DistributedCache:
     def set(self, key: str, value: bytes, ttl: Optional[int] = None) -> bool:
         """
         Store a key-value pair.
-        
+
         Args:
             key:   Cache key
             value: Value to store (serialized bytes)
             ttl:   Time-to-live in seconds (None = no expiry)
-        
+
         Returns:
             True if successfully stored
-        
+
         Time Complexity: O(1)
         Example:
             cache.set("user:123:profile", serialize(user), ttl=3600)
@@ -431,27 +431,27 @@ class DistributedCache:
     def delete(self, key: str) -> bool:
         """
         Remove a key from the cache.
-        
+
         Returns:
             True if key existed and was deleted, False if key not found
-        
+
         Time Complexity: O(1)
         """
 
     def exists(self, key: str) -> bool:
         """
         Check if a key exists and has not expired.
-        
+
         Returns:
             True if key exists and is valid
-        
+
         Time Complexity: O(1)
         """
 
     def expire(self, key: str, ttl: int) -> bool:
         """
         Set or update the TTL on an existing key.
-        
+
         Returns:
             True if TTL was set, False if key doesn't exist
         """
@@ -459,7 +459,7 @@ class DistributedCache:
     def ttl(self, key: str) -> int:
         """
         Get remaining TTL for a key.
-        
+
         Returns:
             Remaining seconds, -1 if no TTL, -2 if key doesn't exist
         """
@@ -467,10 +467,10 @@ class DistributedCache:
     def mget(self, keys: List[str]) -> List[Optional[bytes]]:
         """
         Batch get multiple keys in a single round trip.
-        
+
         Returns:
             List of values in same order as keys (None for missing keys)
-        
+
         Time Complexity: O(n) where n = number of keys
         Example:
             values = cache.mget(["user:1", "user:2", "user:3"])
@@ -479,43 +479,43 @@ class DistributedCache:
     def mset(self, mapping: Dict[str, bytes], ttl: Optional[int] = None) -> bool:
         """
         Batch set multiple key-value pairs atomically.
-        
+
         Time Complexity: O(n)
         """
 
     def incr(self, key: str, delta: int = 1) -> int:
         """
         Atomically increment an integer value.
-        
+
         Returns:
             New value after increment
-        
+
         Use case: Rate limiting, counters, sequence generation
         """
 
     def cas(self, key: str, expected: bytes, new_value: bytes) -> bool:
         """
         Compare-and-swap: update only if current value matches expected.
-        
+
         Returns:
             True if swap succeeded, False if value changed (retry needed)
-        
+
         Use case: Optimistic locking, distributed coordination
         """
 ```
 
 ### Key Design Best Practices
 
-```
+```text
 Key Naming Convention:
   {service}:{entity_type}:{entity_id}:{field}
-  
+
 Examples:
   user:profile:123           → user profile for ID 123
   product:details:SKU-456    → product details
   session:auth:token-abc     → session token
   rate_limit:api:user:123    → rate limit counter
-  
+
 Key Constraints:
   - Max key length: 512 bytes (Redis limit)
   - Avoid spaces and special characters
@@ -529,7 +529,7 @@ Key Constraints:
 
 ### Single Node Cache
 
-```
+```text
 ┌─────────────────────────────────────────┐
 │              Single Cache Node          │
 │                                         │
@@ -554,7 +554,7 @@ Limitations:
 
 ### Distributed Cache Cluster Architecture
 
-```
+```text
                         ┌─────────────────┐
                         │   Load Balancer │
                         │  (Client-side   │
@@ -593,7 +593,7 @@ Limitations:
 
 ### Client Architecture
 
-```
+```text
 Application Server
 ┌─────────────────────────────────────────────────────┐
 │                                                     │
@@ -620,14 +620,14 @@ Application Server
 
 ### Why NOT Simple Modulo Hashing
 
-```
+```text
 Simple Modulo: node = hash(key) % N
 
 Problem: Adding/removing a node changes N, invalidating almost all keys
 
 Example with 3 nodes → 4 nodes:
   key "user:123" → hash = 456789
-  
+
   3 nodes: 456789 % 3 = 0  → Node 0
   4 nodes: 456789 % 4 = 1  → Node 1  ← DIFFERENT NODE!
 
@@ -640,7 +640,7 @@ Impact: ~(N-1)/N of all keys must be remapped
 
 **Core Concept:** Map both nodes and keys onto a circular hash ring (0 to 2³²-1). A key is assigned to the first node clockwise from its position on the ring.
 
-```
+```text
 Hash Ring (0 to 2^32 - 1):
 
                     0
@@ -667,7 +667,7 @@ Key "user:789" hashes to position 350 → assigned to Node A (wraps around)
 ```
 
 **Adding a Node:**
-```
+```text
 Before: A → B → C (ring)
 Add Node D at position 175:
 
@@ -680,7 +680,7 @@ After D:  keys 101-175 → Node D
 ```
 
 **Removing a Node:**
-```
+```text
 Remove Node B:
   Keys that were on B → reassigned to Node C (next clockwise)
   Only B's keys are affected; A's and C's keys are untouched
@@ -690,7 +690,7 @@ Remove Node B:
 
 **Problem with basic consistent hashing:** Non-uniform distribution — nodes may get very different amounts of data.
 
-```
+```text
 Without VNodes (3 nodes):
   Node A: handles 15% of keyspace
   Node B: handles 55% of keyspace  ← overloaded!
@@ -707,40 +707,40 @@ class ConsistentHashRing:
     def __init__(self, nodes: List[str], vnodes_per_node: int = 150):
         self.ring = SortedDict()  # position → node_id
         self.vnodes_per_node = vnodes_per_node
-        
+
         for node in nodes:
             self.add_node(node)
-    
+
     def add_node(self, node: str):
         for i in range(self.vnodes_per_node):
             vnode_key = f"{node}:vnode:{i}"
             position = hash(vnode_key) % (2**32)
             self.ring[position] = node
-    
+
     def remove_node(self, node: str):
         for i in range(self.vnodes_per_node):
             vnode_key = f"{node}:vnode:{i}"
             position = hash(vnode_key) % (2**32)
             del self.ring[position]
-    
+
     def get_node(self, key: str) -> str:
         if not self.ring:
             raise Exception("No nodes in ring")
-        
+
         position = hash(key) % (2**32)
-        
+
         # Find first node clockwise from position
         idx = self.ring.bisect_right(position)
         if idx == len(self.ring):
             idx = 0  # wrap around
-        
+
         return self.ring.peekitem(idx)[1]
 ```
 
 ### Handling Node Addition/Removal
 
 **Node Addition (Scale Out):**
-```
+```text
 1. Add new node to ring with virtual nodes
 2. New node announces itself to cluster manager
 3. Cluster manager identifies keys that should migrate to new node
@@ -753,7 +753,7 @@ Migration impact: ~1/N of total data (where N = new cluster size)
 ```
 
 **Node Removal (Scale In or Failure):**
-```
+```text
 Planned removal:
 1. Mark node as draining (stop accepting new writes)
 2. Migrate keys to successor node on ring
@@ -773,7 +773,7 @@ Unplanned failure:
 
 ### Master-Replica Setup
 
-```
+```text
                     ┌─────────────────────┐
                     │    Primary Node     │
                     │                     │
@@ -805,7 +805,7 @@ Unplanned failure:
 | **Semi-sync** | Near-strong | Medium (wait for 1 replica) | Minimal |
 
 **Redis Replication:**
-```
+```text
 1. Replica connects to primary
 2. Primary sends RDB snapshot (full sync)
 3. Replica loads snapshot
@@ -818,7 +818,7 @@ Replication lag: typically < 10ms in same datacenter
 ### Handling Node Failures
 
 **Failure Detection:**
-```
+```text
 Heartbeat Protocol:
   - Each node sends heartbeat every 1 second
   - After 3 missed heartbeats (3s), node marked as suspect
@@ -833,7 +833,7 @@ Redis Sentinel:
 ```
 
 **Automatic Failover:**
-```
+```text
 Timeline of a node failure:
 
 T+0s:   Primary node crashes
@@ -850,7 +850,7 @@ Total downtime: ~10 seconds (configurable)
 ```
 
 **Split-Brain Prevention:**
-```
+```text
 Problem: Network partition causes two nodes to both think they're primary
 
 Solution: Quorum-based writes
@@ -865,7 +865,7 @@ Redis Cluster: uses epoch numbers to detect stale primaries
 
 #### RDB (Redis Database) — Snapshot-based
 
-```
+```text
 How it works:
   1. At configured intervals (e.g., every 5 min if 100+ writes)
   2. Redis forks a child process
@@ -893,7 +893,7 @@ Cons:
 
 #### AOF (Append-Only File) — Log-based
 
-```
+```text
 How it works:
   1. Every write command is appended to AOF log file
   2. On restart: replay all commands to reconstruct state
@@ -923,11 +923,11 @@ AOF Rewrite Example:
 
 #### RDB + AOF (Hybrid — Recommended for Production)
 
-```
+```text
 Redis 4.0+ supports hybrid persistence:
   - AOF file starts with RDB snapshot (fast load)
   - Followed by incremental AOF commands since snapshot
-  
+
 Best of both worlds:
   - Fast restart (RDB portion)
   - Minimal data loss (AOF portion)
@@ -950,7 +950,7 @@ Best of both worlds:
 
 ### TTL-Based Invalidation
 
-```
+```text
 Every key has an expiry time:
   cache.set("user:123", data, ttl=3600)  # expires in 1 hour
 
@@ -972,7 +972,7 @@ Sliding TTL (reset on access):
 
 ### Event-Driven Invalidation
 
-```
+```text
 Pattern: When data changes in DB, publish invalidation event
 
 Architecture:
@@ -982,7 +982,7 @@ Implementation:
   # On database write:
   db.update("users", id=123, data=new_data)
   event_bus.publish("cache.invalidate", key="user:123")
-  
+
   # Cache invalidation consumer:
   @subscribe("cache.invalidate")
   def handle_invalidation(event):
@@ -1006,7 +1006,7 @@ Mitigation:
 ### Cache Stampede / Thundering Herd Problem
 
 **Problem:**
-```
+```text
 Scenario:
   1. Popular key "trending:posts" expires at T=0
   2. 10,000 concurrent requests arrive at T=0
@@ -1029,10 +1029,10 @@ def get_with_lock(key: str) -> Any:
     value = cache.get(key)
     if value is not None:
         return value
-    
+
     lock_key = f"lock:{key}"
     lock_acquired = cache.set(lock_key, "1", ttl=10, nx=True)  # NX = only if not exists
-    
+
     if lock_acquired:
         try:
             value = db.query(key)
@@ -1056,18 +1056,18 @@ def get_with_per(key: str, beta: float = 1.0) -> Any:
     Higher beta = more aggressive early refresh.
     """
     entry = cache.get_with_metadata(key)  # returns (value, ttl_remaining, compute_time)
-    
+
     if entry is None:
         return fetch_and_cache(key)
-    
+
     value, ttl_remaining, delta = entry
-    
+
     # Probability of early refresh increases as TTL decreases
     # Formula: -delta * beta * ln(random()) > ttl_remaining
     if -delta * beta * math.log(random.random()) > ttl_remaining:
         # Proactively refresh (only this request does it)
         return fetch_and_cache(key)
-    
+
     return value
 ```
 
@@ -1078,22 +1078,22 @@ def get_stale_while_revalidate(key: str) -> Any:
     Return stale data immediately while refreshing in background.
     """
     value = cache.get(key)
-    
+
     if value is None:
         # True miss: must fetch synchronously
         return fetch_and_cache(key)
-    
+
     # Check if approaching expiry (within 10% of TTL)
     ttl_remaining = cache.ttl(key)
     original_ttl = 3600
-    
+
     if ttl_remaining < original_ttl * 0.1:
         # Extend TTL to serve stale data while refreshing
         cache.expire(key, ttl=60)  # give 60s grace period
-        
+
         # Refresh in background
         background_thread.submit(fetch_and_cache, key)
-    
+
     return value  # return immediately (possibly stale)
 ```
 
@@ -1106,12 +1106,12 @@ class RequestCoalescer:
     def __init__(self):
         self.in_flight: Dict[str, Future] = {}
         self.lock = threading.Lock()
-    
+
     def get(self, key: str) -> Any:
         value = cache.get(key)
         if value is not None:
             return value
-        
+
         with self.lock:
             if key in self.in_flight:
                 # Another request is already fetching; wait for it
@@ -1121,9 +1121,9 @@ class RequestCoalescer:
                 future = Future()
                 self.in_flight[key] = future
                 threading.Thread(target=self._fetch, args=(key, future)).start()
-        
+
         return future.result()  # all waiters get the same result
-    
+
     def _fetch(self, key: str, future: Future):
         try:
             value = db.query(key)
@@ -1141,7 +1141,7 @@ class RequestCoalescer:
 
 **Description:** Attackers or bugs repeatedly query keys that don't exist in cache OR database. Every request bypasses cache and hits the database.
 
-```
+```text
 Attack Pattern:
   for i in range(1_000_000):
       cache.get(f"user:{random_nonexistent_id}")
@@ -1154,20 +1154,20 @@ Attack Pattern:
 ```python
 def get_user(user_id: str) -> Optional[User]:
     cached = cache.get(f"user:{user_id}")
-    
+
     if cached == "NULL_SENTINEL":
         return None  # We know this doesn't exist
-    
+
     if cached is not None:
         return deserialize(cached)
-    
+
     user = db.query_user(user_id)
-    
+
     if user is None:
         # Cache the non-existence with short TTL
         cache.set(f"user:{user_id}", "NULL_SENTINEL", ttl=300)  # 5 min
         return None
-    
+
     cache.set(f"user:{user_id}", serialize(user), ttl=3600)
     return user
 ```
@@ -1184,17 +1184,17 @@ class BloomFilterCache:
         # Pre-populate with all existing user IDs
         for user_id in db.get_all_user_ids():
             self.bloom.add(user_id)
-    
+
     def get_user(self, user_id: str) -> Optional[User]:
         if user_id not in self.bloom:
             return None  # Definitely doesn't exist (no false negatives)
-        
+
         # May exist; check cache then DB
         return get_from_cache_or_db(user_id)
 ```
 
 **Bloom Filter Properties:**
-```
+```text
 Space: ~10 bits per element for 1% false positive rate
        10M users × 10 bits = 12.5 MB (very compact!)
 
@@ -1211,7 +1211,7 @@ Update: Add new users to bloom filter on creation
 
 **Description:** A single extremely popular key expires, causing a massive spike of requests to hit the database simultaneously.
 
-```
+```text
 Example: "super_bowl_live_score" key expires during peak traffic
   - 500,000 concurrent users watching
   - All 500,000 see cache miss simultaneously
@@ -1246,16 +1246,16 @@ class CacheEntry:
 
 def get_with_logical_expiry(key: str) -> Any:
     entry = cache.get(key)  # hard_expiry keeps it in cache
-    
+
     if entry is None:
         return fetch_and_cache(key)
-    
+
     if time.time() > entry.logical_expiry:
         # Data is stale but still in cache
         # Only one thread refreshes; others get stale data
         if try_acquire_refresh_lock(key):
             background_thread.submit(refresh_cache, key)
-    
+
     return entry.value  # return immediately (possibly stale)
 ```
 
@@ -1265,7 +1265,7 @@ def get_with_logical_expiry(key: str) -> Any:
 
 **Description:** Many keys expire at the same time (e.g., after a cache restart or if all keys were set with the same TTL), causing a flood of DB requests.
 
-```
+```text
 Scenario 1: Cache server restarts
   - All keys lost simultaneously
   - Every request is a cache miss
@@ -1286,7 +1286,7 @@ import random
 def set_with_jitter(key: str, value: Any, base_ttl: int, jitter_pct: float = 0.1):
     """
     Add random jitter to TTL to spread out expiration times.
-    
+
     base_ttl=3600, jitter_pct=0.1 → TTL between 3240 and 3960 seconds
     """
     jitter = int(base_ttl * jitter_pct * random.uniform(-1, 1))
@@ -1309,20 +1309,20 @@ class CacheCircuitBreaker:
         self.state = "CLOSED"  # CLOSED, OPEN, HALF_OPEN
         self.failure_count = 0
         self.failure_threshold = 50
-    
+
     def get(self, key: str) -> Any:
         value = cache.get(key)
         if value is not None:
             return value
-        
+
         if self.state == "OPEN":
             # Circuit is open: return default/error instead of hitting DB
             return self.get_fallback(key)
-        
+
         if not self.semaphore.acquire(blocking=False):
             # Too many concurrent DB queries; return stale/default
             return self.get_fallback(key)
-        
+
         try:
             value = db.query(key)
             cache.set(key, value, ttl=3600)
@@ -1343,11 +1343,11 @@ def warm_up_cache(keys: List[str], batch_size: int = 100, delay_ms: int = 10):
     """
     for i in range(0, len(keys), batch_size):
         batch = keys[i:i + batch_size]
-        
+
         for key in batch:
             value = db.query(key)
             cache.set(key, value, ttl=3600 + random.randint(-300, 300))
-        
+
         time.sleep(delay_ms / 1000)  # throttle to protect DB
 ```
 
@@ -1377,7 +1377,7 @@ def warm_up_cache(keys: List[str], batch_size: int = 100, delay_ms: int = 10):
 | **Use case** | Hot data, sessions, real-time | Warm data, large datasets |
 
 **Tiered Caching Strategy:**
-```
+```text
 L1: Local in-process cache (Caffeine/Guava) — ~1ms, ~1GB
     ↓ miss
 L2: Distributed in-memory cache (Redis) — ~1ms, ~1TB
@@ -1401,7 +1401,7 @@ L4: Database (PostgreSQL/MySQL) — ~10-100ms, unlimited
 | **Async replication** | Eventual | High | Medium |
 
 **CAP Theorem in Distributed Cache:**
-```
+```text
 During a network partition, choose:
 
 CP (Consistency + Partition Tolerance):
@@ -1456,7 +1456,7 @@ AP (Availability + Partition Tolerance):
 ### System Design Questions to Expect
 
 **Q1: How would you design a cache for a social media feed?**
-```
+```text
 Key considerations:
 - User feed = list of post IDs (use Redis Sorted Set, score = timestamp)
 - Cache-aside pattern: cache miss → fetch from DB → populate cache
@@ -1470,7 +1470,7 @@ Key considerations:
 ```
 
 **Q2: How do you handle cache consistency in a distributed system?**
-```
+```text
 Options (in order of consistency strength):
 1. TTL-based: accept eventual consistency, tune TTL to business tolerance
 2. Write-through: update cache and DB synchronously on every write
@@ -1484,7 +1484,7 @@ Recommendation: Event-driven invalidation + TTL as safety net
 ```
 
 **Q3: How would you handle a hot key (celebrity problem)?**
-```
+```text
 Problem: Single key receives millions of QPS (e.g., Justin Bieber's profile)
 
 Solutions:
@@ -1505,7 +1505,7 @@ Solutions:
 ```
 
 **Q4: How do you scale a cache cluster from 10 to 100 nodes?**
-```
+```text
 With consistent hashing:
 1. Add nodes gradually (10 at a time) to avoid overwhelming DB
 2. Each new node takes ~1/N of data from neighbors
@@ -1529,7 +1529,7 @@ def is_rate_limited(user_id: str, limit: int = 100, window_sec: int = 60) -> boo
     key = f"rate_limit:{user_id}"
     now = time.time()
     window_start = now - window_sec
-    
+
     pipe = redis.pipeline()
     # Remove old entries outside the window
     pipe.zremrangebyscore(key, 0, window_start)
@@ -1539,15 +1539,15 @@ def is_rate_limited(user_id: str, limit: int = 100, window_sec: int = 60) -> boo
     pipe.zadd(key, {str(now): now})
     # Set key expiry
     pipe.expire(key, window_sec)
-    
+
     results = pipe.execute()
     request_count = results[1]
-    
+
     return request_count >= limit
 ```
 
 **Q6: How do you monitor a distributed cache in production?**
-```
+```text
 Key Metrics:
   Cache Performance:
     - Hit ratio (target: > 90%)
@@ -1622,7 +1622,7 @@ Alerting Thresholds:
 
 ## Quick Reference Cheat Sheet
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │                    DISTRIBUTED CACHE CHEAT SHEET                │
 ├─────────────────────────────────────────────────────────────────┤
@@ -1662,5 +1662,5 @@ Alerting Thresholds:
 
 ---
 
-*Document prepared for FAANG-level system design interviews.*  
+*Document prepared for FAANG-level system design interviews.*
 *Topics covered: Requirements → Capacity → Fundamentals → Eviction → API → Architecture → Distribution → Replication → Invalidation → Problems → Trade-offs → Interview Q&A*

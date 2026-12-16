@@ -100,6 +100,7 @@ def get_data(key):
         data = db.query(key)
         cache.set(key, data)
     return data
+```
 
 Pros: Only caches requested data, simple
 Cons: Cache miss penalty, stale data possible
@@ -297,7 +298,7 @@ Implementation Strategies:
 
 #### Synchronous (HTTP/RPC):
 
-```
+```text
 Service A → Service B → Service C
 ```
 
@@ -306,7 +307,7 @@ Cons: Coupling, cascading failures
 
 #### Asynchronous (Message Queue):
 
-```
+```text
 Service A → Message Queue → Service B
 ```
 
@@ -315,7 +316,7 @@ Cons: Complexity, eventual consistency
 
 ### API Gateway Pattern
 
-```
+```text
 Client → API Gateway → Service A
                      → Service B
                      → Service C
@@ -352,19 +353,19 @@ Responsibilities:
 
 #### 1. Event Notification
 
-```
+```text
 Order Service → "OrderCreated" event → Notification Service
 ```
 
 #### 2. Event-Carried State Transfer
 
-```
+```text
 Order Service → event with full order data → Analytics Service
 ```
 
 #### 3. Event Sourcing
 
-```
+```text
 Store all events, reconstruct current state by replaying events
 ```
 
@@ -378,7 +379,7 @@ In a distributed system, you can only guarantee 2 out of 3:
 - **Availability:** Every request receives a response (success or failure)
 - **Partition Tolerance:** System continues despite network failures
 
-```
+```text
       C
      / \
     /   \
@@ -405,7 +406,7 @@ Reality: In distributed systems, network partitions are inevitable, so you must 
 
 ### Measuring Availability
 
-```
+```text
 Availability = (Total time - Downtime) / Total time
 
 99% = 3.65 days downtime/year
@@ -504,7 +505,7 @@ Example questions:
 
 Draw the backbone of your system:
 
-```
+```text
 Client → Load Balancer → Services → Database
 ```
 
@@ -548,7 +549,7 @@ Focus on 2-3 critical components:
 
 **Design:**
 
-```
+```text
 Client → API Gateway → URL Shortener Service → Cache (Redis)
                                               → Database (DynamoDB)
 ```
@@ -579,7 +580,7 @@ Client → API Gateway → URL Shortener Service → Cache (Redis)
 
 **Design:**
 
-```
+```text
 Client ↔ WebSocket Gateway ↔ Message Service ↔ Cassandra
                                      ↕
                                  Redis (presence)
@@ -611,7 +612,7 @@ Client ↔ WebSocket Gateway ↔ Message Service ↔ Cassandra
 
 **Design:**
 
-```
+```text
 Upload → Processing Pipeline → Transcoded Videos → S3 → CDN
 Metadata → Database
 Watch History → Recommendation Engine
@@ -643,7 +644,7 @@ Watch History → Recommendation Engine
 
 **Design:**
 
-```
+```text
 Rider App → Ride Service → Matching Engine → Driver App
                      ↕
                 Redis Geo (location)
@@ -676,7 +677,7 @@ Rider App → Ride Service → Matching Engine → Driver App
 
 **Option 1: Pull Model (Fan-out on Load)**
 
-```
+```text
 User requests feed → Query all followed users → Merge posts
 ```
 
@@ -685,7 +686,7 @@ Cons: Slow for users following many people
 
 **Option 2: Push Model (Fan-out on Write)**
 
-```
+```text
 User posts → Push to all followers' timeline caches
 ```
 
@@ -694,7 +695,7 @@ Cons: Expensive for celebrities (millions of followers)
 
 **Option 3: Hybrid Approach (Recommended)**
 
-```
+```text
 Normal users: Push model (fan-out on write)
 Celebrities: Pull model (fan-out on load)
 ```
@@ -725,7 +726,7 @@ Celebrities: Pull model (fan-out on load)
 
 **Design:**
 
-```
+```text
 Web → API Gateway → Product Service → Catalog DB (NoSQL)
                        → Search Service → Elasticsearch
                        → Cart Service → Redis
@@ -759,7 +760,7 @@ Web → API Gateway → Product Service → Catalog DB (NoSQL)
 
 **Design:**
 
-```
+```text
 URL Frontier → Crawler Workers → Downloader → Content Processor
                      ↑                              ↓
                URL Queue                      Storage (HDFS)
@@ -786,13 +787,13 @@ URL Frontier → Crawler Workers → Downloader → Content Processor
 
 **Token Bucket (Distributed)**
 
-```
+```text
 Redis: INCR + EXPIRE, Lua script for atomicity
 ```
 
 **Sliding Window Log**
 
-```
+```text
 Redis sorted set: add timestamp, remove old entries, count remaining
 ```
 
@@ -839,7 +840,7 @@ def rate_limit(key, limit, window_seconds):
 
 **Design:**
 
-```
+```text
 Notification API → Priority Queue → Notification Worker → Email/SMS/Push/In-App
                                           ↓
                                     Dead Letter Queue (failed)
