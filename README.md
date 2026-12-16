@@ -21,6 +21,7 @@
 | [📚 Resources](#-resources) | Complexity cheat sheet | `resources/` |
 | [🏦 BankApplication](#-bankapplication) | OOP demo project | `BankApplication/` |
 | [❄️ Snowflake LLM](#️-snowflake-llm) | LLM agent tutorials | `snowflake_llm/` |
+| [🎓 Nir Diamant Course](#-nir-diamant-course) | Best RAG, fine-tuning, MCP, memory, prompting, LangGraph techniques | `nirdiamant-course/` |
 
 > **Convention:** Every topic has a paired `.md` (explanation) + `.ipynb` (runnable code). Read the `.md` for theory, run the `.ipynb` to practice.
 
@@ -212,6 +213,23 @@ snowflake_llm/
 ├── agent_memory_tutorial_tool_new.ipynb ← Updated tool version
 ├── agent_memory_tutorial_web.ipynb      ← Web-enabled agent
 └── travel_agent_redis_snowflake_v2.ipynb ← Travel agent demo
+```
+
+---
+
+## 🎓 Nir Diamant Course
+
+Best techniques distilled from **Nir Diamant's GenAI course** (RAG_Techniques, GenAI_Agents, Prompt_Engineering, Agent_Memory_Techniques, Agents Towards Production) — one study note per topic, each with intuition, code, evaluation, and interview talking points.
+
+```
+nirdiamant-course/
+├── README.md                         ← Index + how to study
+├── 01-best-rag-techniques.md         ← Corrective RAG / self-correcting RAG stack
+├── 02-best-fine-tuning-techniques.md ← LoRA / QLoRA with TRL + PEFT
+├── 03-best-mcp-techniques.md         ← Typed, stateless MCP tool servers (FastMCP)
+├── 04-best-memory-techniques.md      ← Dual-memory + Mem0 / graph memory
+├── 05-best-prompting-techniques.md   ← Chain-of-Thought + Self-Consistency
+└── 06-best-langgraph-techniques.md   ← Tool-calling agent loop as a StateGraph
 ```
 
 ---
